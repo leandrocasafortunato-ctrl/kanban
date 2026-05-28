@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prospecções Versão 1.5</title>
+<title>Prospecções Versão 1.6</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -935,6 +935,68 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
   font-size: 10px; font-weight: 700; padding: 2px 8px;
   border-radius: 99px; margin-bottom: 6px; white-space: nowrap;
 }
+
+/* ── Urgency Timer Badges (5 níveis) ─────────────── */
+.time-urgency {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 700; padding: 2px 8px;
+  border-radius: 99px; letter-spacing: 0.03em; flex-shrink: 0;
+}
+.time-urgency.u1 { background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; }
+.time-urgency.u2 { background: #fefce8; color: #854d0e; border: 1.5px solid #fde047; }
+.time-urgency.u3 { background: #fff7ed; color: #c2410c; border: 1.5px solid #fdba74; }
+.time-urgency.u4 { background: #fef2f2; color: #dc2626; border: 1.5px solid #fca5a5; }
+.time-urgency.u5 { background: #dc2626; color: #fff; border: 1.5px solid #b91c1c; animation: pulseRed 1.4s ease infinite; }
+@keyframes pulseRed { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 50% { box-shadow: 0 0 0 7px rgba(220,38,38,0); } }
+
+/* ── Rep wait badge (admin only) ─────────────────── */
+.rep-wait-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; padding: 4px 8px;
+  border-radius: 6px; margin-bottom: 6px;
+  background: #fff7ed; color: #c2410c; border: 1.5px solid #fdba74;
+  animation: pulseOrange 2s ease infinite;
+}
+@keyframes pulseOrange { 0%,100% { border-color: #fdba74; } 50% { border-color: #f97316; } }
+
+/* ── Obs chip clicável ───────────────────────────── */
+.obs-chip { cursor: pointer; }
+.obs-chip:hover { background: #fef3c7; border-color: #fbbf24; }
+.obs-rep-chip { cursor: pointer; }
+.obs-rep-chip:hover { background: var(--rep-border); }
+
+/* ── Modal obs completa ──────────────────────────── */
+#modal-obs-overlay .modal { max-width: 520px; }
+.obs-full-text { font-size: 13.5px; color: var(--ink); line-height: 1.65; white-space: pre-wrap; word-break: break-word; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 8px; padding: 14px; min-height: 60px; }
+
+/* ── Botão Fornecedores (blink quando novo) ──────── */
+@keyframes blinkBtn { 0%,100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.5); } 50% { box-shadow: 0 0 0 9px rgba(37,99,235,0); } }
+.btn-modulo.blink { animation: blinkBtn 1.1s ease infinite; background: var(--novo); color: #fff; border-color: var(--novo); }
+.btn-modulo.blink::after { content: ''; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; display: inline-block; margin-left: 2px; }
+
+/* ── View Fornecedores ───────────────────────────── */
+#view-fornecedores { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+.forn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-top: 20px; }
+.forn-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: box-shadow .2s, transform .2s; animation: cardIn .3s ease both; }
+.forn-card:hover { box-shadow: 0 8px 24px var(--shadow-md); transform: translateY(-2px); }
+.forn-card-stripe { height: 4px; background: var(--novo); }
+.forn-card.fornecedor .forn-card-stripe { background: #059669; }
+.forn-card.representante-ext .forn-card-stripe { background: #7c3aed; }
+.forn-card.criador .forn-card-stripe { background: #db2777; }
+.forn-card-body { padding: 14px 16px 12px; }
+.forn-card-nome { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.forn-card-seg { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-bottom: 10px; }
+.forn-card-info { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink2); margin-bottom: 10px; }
+.forn-card-info-row { display: flex; align-items: flex-start; gap: 6px; }
+.forn-card-msg { font-size: 12px; color: var(--ink2); font-style: italic; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 6px 9px; margin-bottom: 10px; line-height: 1.45; }
+.forn-card-footer { border-top: 1px solid var(--border); background: var(--surface2); padding: 8px 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.forn-time { font-size: 10px; color: var(--muted); flex: 1; font-family: 'Inter', monospace; font-weight: 500; }
+.forn-novo-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #eff6ff; color: var(--novo); border: 1.5px solid var(--novo-border); animation: pulseRed 1.5s ease infinite; }
+.forn-page-header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; flex-wrap: wrap; }
+.forn-page-title { font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+.forn-sub { font-size: 13px; color: var(--muted); }
+.btn-del-forn { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 5px; border: 1.5px solid var(--can-border); background: var(--can-bg); color: var(--can); font-size: 10px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all .15s; }
+.btn-del-forn:hover { background: var(--can); color: #fff; border-color: var(--can); }
 </style>
 </head>
 <body>
@@ -982,7 +1044,7 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 <div class="topbar" id="main-topbar" style="display:none">
   <div class="brand">
     <div class="brand-name">Prospecções</div>
-    <div class="version-badge">Versão 1.5</div>
+    <div class="version-badge">Versão 1.6</div>
   </div>
 
   <button id="btn-voltar-painel" onclick="voltarKanban()">
@@ -1005,7 +1067,12 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
     Representantes
   </button>
 
-  <div class="search-wrap" id="search-wrap">
+  <button class="btn-modulo" id="btn-fornecedores" onclick="irParaFornecedores()" style="display:none">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+    Fornecedores
+  </button>
+
+  <div class="search-wrap" id="search-wrap" style="display:none">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
     </svg>
@@ -1058,6 +1125,20 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 <!-- VIEW: Portal Representante (acesso restrito) -->
 <div class="view" id="view-rep-portal">
   <div id="rep-portal-root"></div>
+</div>
+
+<!-- VIEW: Fornecedores / Leads Formulário -->
+<div class="view" id="view-fornecedores">
+  <div id="fornecedores-root"></div>
+</div>
+
+<!-- Modal: Observação completa -->
+<div class="overlay" id="modal-obs-overlay" onclick="fecharModal('modal-obs-overlay')">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:520px">
+    <button class="modal-close" onclick="fecharModal('modal-obs-overlay')">✕</button>
+    <div class="modal-title" id="modal-obs-titulo">Observação</div>
+    <div class="obs-full-text" id="modal-obs-texto"></div>
+  </div>
 </div>
 
 <!-- Demo FAB -->
@@ -1186,13 +1267,18 @@ function _aplicarLogin(user) {
 
   if (user.tipo === 'admin') {
     document.getElementById('btn-reps').style.display = '';
+    document.getElementById('btn-fornecedores').style.display = '';
     document.getElementById('demo-fab').style.display = '';
+    document.getElementById('stat-row-kanban').style.display = '';
     document.getElementById('view-kanban').classList.add('active');
     if (!window._fbIniciado) { window._fbIniciado = true; iniciarFirebase(); }
+    // Inicia timer em tempo real
+    iniciarTimerRealtime();
   } else {
-    document.getElementById('btn-reps').style.display  = 'none';
-    document.getElementById('demo-fab').style.display  = 'none';
-    document.getElementById('search-wrap').style.display = 'none';
+    document.getElementById('btn-reps').style.display        = 'none';
+    document.getElementById('btn-fornecedores').style.display= 'none';
+    document.getElementById('demo-fab').style.display        = 'none';
+    document.getElementById('stat-row-kanban').style.display = 'none';
     if (!window._fbIniciado) { window._fbIniciado = true; iniciarFirebase(); }
     setTimeout(() => abrirPortalRep(user.usuario), 350);
   }
@@ -1203,12 +1289,17 @@ window.fazerLogout = function() {
   if (_rpUnsub) { _rpUnsub(); _rpUnsub = null; }
   _rpClientes = []; _rpFiltro = 'todos';
   _usuarioLogado = null;
+  // Para timer realtime
+  if (window._timerRealtimeId) { clearInterval(window._timerRealtimeId); window._timerRealtimeId = null; }
   // Remove active de todas as views
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('btn-reps').classList.remove('active');
-  document.getElementById('search-wrap').style.display  = '';
+  document.getElementById('btn-fornecedores').classList.remove('active');
+  document.getElementById('btn-fornecedores').classList.remove('blink');
+  document.getElementById('stat-row-kanban').style.display = '';
   document.getElementById('btn-voltar-painel').classList.remove('visible');
   document.getElementById('btn-reps').style.display = '';
+  document.getElementById('btn-fornecedores').style.display = 'none';
   document.getElementById('demo-fab').style.display = '';
   document.getElementById('main-topbar').style.display = 'none';
   // Limpa campos e mostra login
@@ -1378,13 +1469,13 @@ function rpRenderGrid() {
             ${jaContatado ? '✅ Contatado' : '📞 Registrar contato'}
           </button>
           <div class="rp-res-wrap">
-            <button class="btn-rp-res" onclick="rpToggleDrop('rpd-${c.id}')">🔖 Resultado ▾</button>
+            <button class="btn-rp-res" onclick="rpToggleDrop('rpd-${c.id}')">🔖 Status ▾</button>
             <div class="rp-dropdown" id="rpd-${c.id}">
-              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','contatado')">📞 Contatado — aguardando</div>
-              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','negociando')">🤝 Em negociação</div>
-              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','comprou')">✅ Comprou / Fechou</div>
-              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','desistiu')">❌ Desistiu / Sem interesse</div>
-              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','aguardando')">⏳ Aguardando retorno</div>
+              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','aguardando')">⏳ Aguardando</div>
+              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','contatado')">📞 Contatado</div>
+              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','negociando')">🤝 Negociando</div>
+              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','comprou')">✅ Comprou</div>
+              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','desistiu')">❌ Desistiu</div>
             </div>
           </div>
           <button class="rp-a-btn" style="border-color:var(--can-border);background:var(--can-bg);color:var(--can);margin-left:4px"
@@ -1422,12 +1513,24 @@ window.rpMarcarContatado = async function(id) {
 
 window.rpSetResultado = async function(id, res) {
   document.querySelectorAll('.rp-dropdown').forEach(d => d.classList.remove('open'));
+  // ⚠️ NUNCA alterar o campo 'status' aqui — apenas resultadoRep e contatadoRep
   const upd = { resultadoRep: res };
   if (res !== 'aguardando') upd.contatadoRep = true;
   try {
     await db.collection(COLECAO).doc(id).update(upd);
-    const labels = { comprou:'Comprou ✅', negociando:'Em negociação 🤝', desistiu:'Desistiu ❌', contatado:'Contatado 📞', aguardando:'Aguardando ⏳' };
+    const labels = {
+      comprou:    '✅ Comprou',
+      negociando: '🤝 Negociando',
+      desistiu:   '❌ Desistiu',
+      contatado:  '📞 Contatado',
+      aguardando: '⏳ Aguardando'
+    };
     mostrarToast('Status: ' + (labels[res] || res));
+    // Vai para "Todos" para que o card continue visível após mudança de status
+    _rpFiltro = 'todos';
+    document.querySelectorAll('.rp-f-btn').forEach(b => b.classList.remove('ativo'));
+    const btnTodos = document.querySelector('.rp-f-btn[onclick*="todos"]');
+    if (btnTodos) btnTodos.classList.add('ativo');
   } catch(e) { mostrarToast('Erro: ' + e.message); }
 };
 
@@ -1460,6 +1563,7 @@ const firebaseConfig = {
 const COLECAO      = "clientes";
 const COLECAO_REPS = "representantes";
 const COLECAO_CLIENTES_REPS = "clientesRepresentantes";
+const COLECAO_FORNECEDORES  = "formulario_contatos"; // leads do formulário (Fornecedor, Representante, Criador de conteúdo)
 
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
@@ -1492,6 +1596,32 @@ db.collection(COLECAO_REPS).orderBy("criadoEm", "asc").onSnapshot((snapshot) => 
   renderRepsKanban();
 }, (err) => {
   console.warn("Representantes Firebase erro:", err);
+});
+
+// Escuta formulário de contatos (Fornecedores, Representantes externos, Criadores) em tempo real
+db.collection(COLECAO_FORNECEDORES).orderBy("criadoEm", "desc").onSnapshot((snapshot) => {
+  const anteriores = (window._fornecedoresLeads || []).length;
+  window._fornecedoresLeads = [];
+  window._fornecedoresNovosIds = window._fornecedoresNovosIds || new Set();
+  snapshot.forEach(d => {
+    const data = { id: d.id, ...d.data() };
+    window._fornecedoresLeads.push(data);
+  });
+  // Detectar novos items (blink no botão)
+  const novosCount = window._fornecedoresLeads.length;
+  const visto = window._fornecedoresVistos || 0;
+  const btnF = document.getElementById('btn-fornecedores');
+  if (btnF && btnF.style.display !== 'none') {
+    if (novosCount > visto) {
+      btnF.classList.add('blink');
+      window._fornecedoresNovos = novosCount - visto;
+    }
+  }
+  // Re-render se a view estiver ativa
+  const vForn = document.getElementById('view-fornecedores');
+  if (vForn && vForn.classList.contains('active')) renderFornecedores();
+}, (err) => {
+  console.warn("Fornecedores Firebase erro:", err);
 });
 
 setTimeout(() => document.getElementById('loading').classList.add('hidden'), 4000);
@@ -1600,6 +1730,74 @@ function tempoRelativo(criadoEm) {
   if (s < 86400)  return Math.floor(s/3600) + 'h atrás';
   if (s < 604800) return Math.floor(s/86400) + 'd atrás';
   return formatarDataBR(criadoEm);
+}
+
+// ── Urgência de atendimento (5 dias) ─────────────────────────
+function getTsSeconds(criadoEm) {
+  if (!criadoEm) return 0;
+  if (typeof criadoEm.toDate === 'function') return Math.floor(criadoEm.toDate().getTime() / 1000);
+  if (criadoEm instanceof Date) return Math.floor(criadoEm.getTime() / 1000);
+  if (criadoEm.seconds) return criadoEm.seconds;
+  const d = new Date(criadoEm);
+  return isNaN(d.getTime()) ? 0 : Math.floor(d.getTime() / 1000);
+}
+
+function getUrgencyLevel(criadoEm) {
+  const ts = getTsSeconds(criadoEm);
+  if (!ts) return 0;
+  const days = (Date.now() / 1000 - ts) / 86400;
+  if (days < 1) return 1;
+  if (days < 2) return 2;
+  if (days < 3) return 3;
+  if (days < 4) return 4;
+  return 5;
+}
+
+function getUrgencyBadge(criadoEm) {
+  const lv = getUrgencyLevel(criadoEm);
+  if (!lv) return '';
+  const labels = ['','1º dia','2º dia','3º dia','4º dia','5º+ dia'];
+  const icons  = ['','🟢','🟡','🟠','🔴','🔥'];
+  return `<span class="time-urgency u${lv}" data-urgency="${lv}">${icons[lv]} ${labels[lv]}</span>`;
+}
+
+// Real-time updater: atualiza tempos a cada 30s sem recarregar a página
+function iniciarTimerRealtime() {
+  if (window._timerRealtimeId) clearInterval(window._timerRealtimeId);
+  window._timerRealtimeId = setInterval(() => {
+    // Atualiza card-time com data-ts
+    document.querySelectorAll('.card-time[data-ts]').forEach(el => {
+      const ts = parseInt(el.getAttribute('data-ts'));
+      if (!ts) return;
+      el.textContent = tempoRelativo({ seconds: ts });
+    });
+    // Atualiza urgency badges
+    document.querySelectorAll('[data-card-ts]').forEach(wrapper => {
+      const ts = parseInt(wrapper.getAttribute('data-card-ts'));
+      if (!ts) return;
+      const badge = wrapper.querySelector('.time-urgency');
+      if (!badge) return;
+      const fake = { seconds: ts };
+      const lv = getUrgencyLevel(fake);
+      const labels = ['','1º dia','2º dia','3º dia','4º dia','5º+ dia'];
+      const icons  = ['','🟢','🟡','🟠','🔴','🔥'];
+      badge.className = `time-urgency u${lv}`;
+      badge.setAttribute('data-urgency', lv);
+      badge.textContent = `${icons[lv]} ${labels[lv]}`;
+    });
+    // Atualiza rep-wait
+    document.querySelectorAll('.rep-wait-badge[data-ts]').forEach(el => {
+      const ts = parseInt(el.getAttribute('data-ts'));
+      if (!ts) return;
+      el.innerHTML = `⏳ Rep. sem ação: ${tempoRelativo({ seconds: ts })}`;
+    });
+    // Atualiza forn-time
+    document.querySelectorAll('.forn-time[data-ts]').forEach(el => {
+      const ts = parseInt(el.getAttribute('data-ts'));
+      if (!ts) return;
+      el.textContent = tempoRelativo({ seconds: ts });
+    });
+  }, 30000);
 }
 
 // Segmento ícone
@@ -1771,7 +1969,8 @@ function renderBoard(docs) {
 
       let obsHTML = '';
       if (c.mensagem && c.mensagem.trim()) {
-        obsHTML = `<div class="obs-chip">
+        const textoSeguro = (c.mensagem||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+        obsHTML = `<div class="obs-chip" onclick="event.stopPropagation();verObsCompleta('${textoSeguro}','Observação do cliente')" title="Clique para ver completo">
           <span class="obs-ico">💬</span>
           <span class="obs-text">${c.mensagem}</span>
         </div>`;
@@ -1780,7 +1979,8 @@ function renderBoard(docs) {
       // Observação e resultado do representante (visível para o admin)
       let obsRepHTML = '';
       if (c.observacaoRep && c.observacaoRep.trim()) {
-        obsRepHTML = `<div class="obs-rep-chip">
+        const textoRepSeg = (c.observacaoRep||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+        obsRepHTML = `<div class="obs-rep-chip" onclick="event.stopPropagation();verObsCompleta('${textoRepSeg}','Anotação do Representante')" title="Clique para ver completo">
           <span class="obs-ico">📝</span>
           <span class="obs-text"><strong>Rep:</strong> ${c.observacaoRep}</span>
         </div>`;
@@ -1803,9 +2003,20 @@ function renderBoard(docs) {
            </button>`
         : '';
 
+      // Urgência de atendimento
+      const urgencyBadge = getUrgencyBadge(c.criadoEm);
+      const tsSeconds = getTsSeconds(c.criadoEm);
+
+      // Rep. sem ação (só admin vê) — quando encaminhado e rep não fez nada
+      let repWaitHTML = '';
+      if (col.id === 'representante' && !c.contatadoRep && (!c.resultadoRep || c.resultadoRep === 'aguardando')) {
+        const tsWait = getTsSeconds(c.encaminhadoEm || c.criadoEm);
+        repWaitHTML = `<div class="rep-wait-badge" data-ts="${tsWait}">⏳ Rep. sem ação: ${tempoRelativo(c.encaminhadoEm || c.criadoEm)}</div>`;
+      }
+
       card.innerHTML = `
         <div class="card-stripe"></div>
-        <div class="card-inner">
+        <div class="card-inner" data-card-ts="${tsSeconds}">
           <div class="card-name" title="${c.nome||'—'}">${c.nome||'—'}</div>
           ${isFlorio   ? `<div class="origem-chip" title="Origem: ${origemLabel}"><span class="origem-icon">🌾</span>${origemLabel}</div>` : ''}
           ${isFortunat ? `<div class="origem-chip fortunato" title="Origem: ${origemLabel}"><span class="origem-icon">🏡</span>${origemLabel}</div>` : ''}
@@ -1814,6 +2025,7 @@ function renderBoard(docs) {
           ${obsHTML}
           ${resultadoRepHTML}
           ${obsRepHTML}
+          ${repWaitHTML}
           <div class="card-fields">
             <div class="field-row"><span class="ico">📍</span><span>${c.cidade||'—'}, ${c.estado||'—'}</span></div>
             <div class="field-row"><span class="ico">📞</span><span>${foneFormatado}</span></div>
@@ -1825,7 +2037,8 @@ function renderBoard(docs) {
           </div>
         </div>
         <div class="card-footer">
-          <span class="card-time">${tempoRelativo(c.criadoEm)}</span>
+          <span class="card-time" data-ts="${tsSeconds}">${tempoRelativo(c.criadoEm)}</span>
+          ${urgencyBadge}
           ${waUrl
             ? `<a class="btn-wa" href="${waUrl}" target="_blank" rel="noopener" title="Entrar em Contato" onclick="event.stopPropagation()">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -2043,6 +2256,7 @@ window.encaminharRep = function(clienteId, repId, repNome) {
     window._fbMoverStatus(clienteId, 'representante', {
       representanteNome: repNome,
       representanteId:   repId,
+      encaminhadoEm:     firebase.firestore.FieldValue.serverTimestamp(),
     });
     mostrarToast(`Encaminhado para ${repNome}`);
     fecharModal('modal-enc-overlay');
@@ -2054,20 +2268,33 @@ window.fecharModal = function(id) { document.getElementById(id).classList.remove
 
 // Navegação
 window.irParaReps = function() {
-  document.getElementById('view-kanban').classList.remove('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-reps').classList.add('active');
   document.getElementById('btn-reps').classList.add('active');
-  document.getElementById('search-wrap').style.display = 'none';
+  document.getElementById('btn-fornecedores').classList.remove('active');
   document.getElementById('btn-voltar-painel').classList.add('visible');
   renderRepsList();
   renderRepsKanban();
 };
 
+window.irParaFornecedores = function() {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-fornecedores').classList.add('active');
+  document.getElementById('btn-fornecedores').classList.add('active');
+  document.getElementById('btn-fornecedores').classList.remove('blink');
+  document.getElementById('btn-reps').classList.remove('active');
+  document.getElementById('btn-voltar-painel').classList.add('visible');
+  // Marca como vistos
+  window._fornecedoresVistos = (window._fornecedoresLeads || []).length;
+  window._fornecedoresNovos  = 0;
+  renderFornecedores();
+};
+
 window.voltarKanban = function() {
-  document.getElementById('view-reps').classList.remove('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-kanban').classList.add('active');
   document.getElementById('btn-reps').classList.remove('active');
-  document.getElementById('search-wrap').style.display = '';
+  document.getElementById('btn-fornecedores').classList.remove('active');
   document.getElementById('btn-voltar-painel').classList.remove('visible');
   renderBoard(_allDocs);
 };
@@ -2306,6 +2533,104 @@ window.confirmarChamada = function(repTelefone, clienteNome, repNome) {
   const msg = encodeURIComponent(`Já chamou o cliente ${clienteNome}?`);
   window.open(`https://wa.me/${wa}?text=${msg}`, '_blank');
 };
+// ── Modal: ver observação completa ───────────────────────────
+window.verObsCompleta = function(texto, titulo) {
+  const txt = texto.replace(/\\'/g, "'").replace(/&quot;/g, '"');
+  document.getElementById('modal-obs-titulo').textContent = titulo || 'Observação';
+  document.getElementById('modal-obs-texto').textContent  = txt;
+  document.getElementById('modal-obs-overlay').classList.add('open');
+};
+
+// ── Render Fornecedores ───────────────────────────────────────
+function renderFornecedores() {
+  const root = document.getElementById('fornecedores-root');
+  if (!root) return;
+  const lista = window._fornecedoresLeads || [];
+
+  const segCfg = {
+    'Fornecedor'           : { cls:'fornecedor',        ico:'🏭', cor:'#059669', bg:'#ecfdf5', brd:'#a7f3d0' },
+    'Representante'        : { cls:'representante-ext', ico:'🤝', cor:'#7c3aed', bg:'#f5f3ff', brd:'#ddd6fe' },
+    'Criador de conteúdo'  : { cls:'criador',           ico:'🎬', cor:'#db2777', bg:'#fdf2f8', brd:'#fbcfe8' },
+    'Criador de Conteúdo'  : { cls:'criador',           ico:'🎬', cor:'#db2777', bg:'#fdf2f8', brd:'#fbcfe8' },
+  };
+
+  root.innerHTML = `
+    <div class="forn-page-header">
+      <div>
+        <div class="forn-page-title">📋 Fornecedores & Parceiros</div>
+        <div class="forn-sub">Contatos recebidos pelo formulário do site</div>
+      </div>
+      <button onclick="voltarKanban()" style="margin-left:auto;display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface);color:var(--ink2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">
+        ← Voltar ao Painel
+      </button>
+    </div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:4px">${lista.length} contato(s) recebido(s)</div>
+  `;
+
+  if (lista.length === 0) {
+    root.innerHTML += `
+      <div style="text-align:center;padding:60px 20px;background:var(--surface);border-radius:12px;border:1.5px dashed var(--border2);margin-top:16px">
+        <div style="font-size:36px;margin-bottom:12px">📭</div>
+        <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px">Nenhum contato ainda</div>
+        <div style="font-size:13px;color:var(--muted)">Quando alguém preencher o formulário do site, aparecerá aqui.</div>
+      </div>`;
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'forn-grid';
+
+  lista.forEach((item, i) => {
+    const seg = item.segmento || item.tipo || 'Fornecedor';
+    const cfg = segCfg[seg] || segCfg['Fornecedor'];
+    const ts  = getTsSeconds(item.criadoEm);
+    const isNovo = (Date.now()/1000 - ts) < 86400; // menos de 24h = novo
+
+    const div = document.createElement('div');
+    div.className = `forn-card ${cfg.cls}`;
+    div.style.animationDelay = `${i * 0.05}s`;
+    div.innerHTML = `
+      <div class="forn-card-stripe"></div>
+      <div class="forn-card-body">
+        <div class="forn-card-nome">${item.nome || '—'}</div>
+        <span class="forn-card-seg" style="background:${cfg.bg};color:${cfg.cor};border:1.5px solid ${cfg.brd}">
+          ${cfg.ico} ${seg}
+        </span>
+        <div class="forn-card-info">
+          ${item.email    ? `<div class="forn-card-info-row">📧 <span>${item.email}</span></div>` : ''}
+          ${item.telefone ? `<div class="forn-card-info-row">📞 <span><strong>${item.telefone}</strong></span></div>` : ''}
+          ${item.empresa  ? `<div class="forn-card-info-row">🏢 <span>${item.empresa}</span></div>` : ''}
+          ${item.cidade   ? `<div class="forn-card-info-row">📍 <span>${item.cidade}${item.estado?', '+item.estado:''}</span></div>` : ''}
+        </div>
+        ${item.mensagem ? `<div class="forn-card-msg" style="cursor:pointer" onclick="verObsCompleta('${(item.mensagem||'').replace(/'/g,"\\'").replace(/"/g,'&quot;')}','Mensagem de ${item.nome||'contato'}')" title="Clique para ver completa">
+          💬 ${item.mensagem.length > 100 ? item.mensagem.slice(0,100)+'…' : item.mensagem}
+        </div>` : ''}
+      </div>
+      <div class="forn-card-footer">
+        <span class="forn-time" data-ts="${ts}">${tempoRelativo(item.criadoEm)}</span>
+        ${isNovo ? `<span class="forn-novo-badge">🆕 Novo</span>` : ''}
+        ${item.telefone ? `<a href="https://wa.me/55${item.telefone.replace(/\D/g,'')}" target="_blank" rel="noopener"
+          style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;background:#dcfce7;color:#15803d;border:1.5px solid #86efac;font-size:10px;font-weight:700;text-decoration:none">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>` : ''}
+        <button class="btn-del-forn" onclick="deletarFornecedor('${item.id}')">🗑️</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+
+  root.appendChild(grid);
+}
+
+window.deletarFornecedor = async function(id) {
+  if (!confirm('Remover este contato do painel?')) return;
+  try {
+    await db.collection(COLECAO_FORNECEDORES).doc(id).delete();
+    mostrarToast('Contato removido');
+  } catch(e) { mostrarToast('Erro: ' + e.message); }
+};
+
 const repFoneInput = document.getElementById('rep-fone-input');
 if (repFoneInput) {
   repFoneInput.addEventListener('input', function() {
