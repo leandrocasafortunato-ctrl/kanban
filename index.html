@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prospecções Versão 1.7</title>
+<title>Prospecções Versão 1.6</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -53,6 +53,12 @@
   --rep5: #0891b2; --rep5-bg: #ecfeff;
   --rep6: #65a30d; --rep6-bg: #f7fee7;
   --rep7: #ea580c; --rep7-bg: #fff7ed;
+
+  /* ── Paleta da Marca ── */
+  --marca-verde:   #94bc9c;
+  --marca-escuro:  #344c54;
+  --marca-dourado: #ecbc6c;
+  --marca-coral:   #f45c54;
 }
 
 html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: 'Inter', system-ui, -apple-system, sans-serif; overflow-x: hidden; }
@@ -62,79 +68,155 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 .view.active { display: block; }
 
 /* ── Topbar ─────────────────────────────────────────── */
+/* Faixa de cores da marca no topo */
+.brand-stripe {
+  height: 5px;
+  background: linear-gradient(90deg,
+    var(--marca-escuro)  0%   25%,
+    var(--marca-verde)   25%  50%,
+    var(--marca-dourado) 50%  75%,
+    var(--marca-coral)   75%  100%
+  );
+  position: sticky; top: 0; z-index: 101; flex-shrink: 0;
+}
+
 .topbar {
   height: 62px;
-  background: var(--surface);
-  border-bottom: 1.5px solid var(--border);
+  background: var(--marca-escuro);
+  border-bottom: none;
   display: flex;
   align-items: center;
   padding: 0 20px;
   gap: 14px;
   position: sticky;
-  top: 0;
+  top: 5px;
   z-index: 100;
-  box-shadow: 0 2px 12px var(--shadow);
+  box-shadow: 0 4px 20px rgba(52,76,84,0.35);
   flex-wrap: wrap;
 }
 
 .brand { display: flex; align-items: baseline; gap: 6px; flex-shrink: 0; }
-.brand-name { font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
-.brand-tag  { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.brand-name { font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em; }
+.brand-tag  { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
 .version-badge {
   font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
-  padding: 2px 8px; border-radius: 99px;
-  background: var(--rep-bg); border: 1.5px solid var(--rep-border);
-  color: var(--rep); white-space: nowrap; align-self: center;
+  padding: 2px 9px; border-radius: 99px;
+  background: rgba(236,188,108,0.18); border: 1.5px solid rgba(236,188,108,0.45);
+  color: var(--marca-dourado); white-space: nowrap; align-self: center;
 }
 
-.topbar-divider { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+.topbar-divider { width: 1px; height: 28px; background: rgba(255,255,255,0.15); flex-shrink: 0; }
 
-.stat-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.stat-row { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
 .stat-chip {
   font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 99px;
-  background: var(--surface2); border: 1.5px solid var(--border); color: var(--ink2);
+  background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.14);
+  color: rgba(255,255,255,0.75);
   display: flex; align-items: center; gap: 5px; white-space: nowrap;
+  transition: all .2s;
 }
-.stat-chip b { color: var(--ink); font-weight: 700; }
+.stat-chip b { color: #ffffff; font-weight: 700; }
+
+/* Chip "Tempo real" — sempre visível e clicável */
+.stat-chip-toggle {
+  cursor: pointer; user-select: none;
+  border-color: rgba(148,188,156,0.45) !important;
+  background: rgba(148,188,156,0.12) !important;
+  color: var(--marca-verde) !important;
+}
+.stat-chip-toggle:hover { background: rgba(148,188,156,0.22) !important; }
+.stat-chip-toggle .toggle-arrow {
+  font-size: 9px; opacity: 0.7; transition: transform .25s;
+  display: inline-block;
+}
+.stat-chip-toggle.expanded .toggle-arrow { transform: rotate(180deg); }
+
+/* Chips que se escondem */
+.stat-chips-extra {
+  display: flex; gap: 6px; align-items: center; flex-wrap: nowrap;
+  overflow: hidden; max-width: 0; opacity: 0;
+  transition: max-width .35s ease, opacity .25s ease;
+}
+.stat-chips-extra.visible {
+  max-width: 600px; opacity: 1;
+}
 
 .live-dot {
   width: 7px; height: 7px; border-radius: 50%;
-  background: #16a34a; box-shadow: 0 0 0 2px rgba(22,163,74,0.25);
+  background: var(--marca-verde); box-shadow: 0 0 0 2px rgba(148,188,156,0.35);
   animation: pulse 2.2s ease infinite;
 }
 @keyframes pulse {
-  0%,100% { box-shadow: 0 0 0 2px rgba(22,163,74,0.25); }
-  50%      { box-shadow: 0 0 0 5px rgba(22,163,74,0); }
+  0%,100% { box-shadow: 0 0 0 2px rgba(148,188,156,0.35); }
+  50%      { box-shadow: 0 0 0 5px rgba(148,188,156,0); }
 }
 
 .btn-modulo {
   display: flex; align-items: center; gap: 7px;
   padding: 6px 14px; border-radius: 8px;
-  border: 1.5px solid var(--rep-border);
-  background: var(--rep-bg); color: var(--rep);
+  border: 1.5px solid rgba(148,188,156,0.4);
+  background: rgba(148,188,156,0.12); color: var(--marca-verde);
   font-size: 12px; font-weight: 600;
   font-family: 'Inter', sans-serif;
   cursor: pointer; transition: all 0.18s; white-space: nowrap;
   flex-shrink: 0;
 }
-.btn-modulo:hover { background: var(--rep); color: #fff; border-color: var(--rep); }
-.btn-modulo.active { background: var(--rep); color: #fff; border-color: var(--rep); }
+.btn-modulo:hover  { background: var(--marca-verde); color: var(--marca-escuro); border-color: var(--marca-verde); }
+.btn-modulo.active { background: var(--marca-verde); color: var(--marca-escuro); border-color: var(--marca-verde); font-weight: 700; }
 
-.search-wrap {
-  position: relative; margin-left: auto; flex-shrink: 0;
+/* Botões pequenos de ações globais (Sugestões / Novidades) */
+.btn-acao-top {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 8px;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8);
+  font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif;
+  cursor: pointer; transition: all .18s; white-space: nowrap; flex-shrink: 0;
+  position: relative;
 }
-.search-wrap svg {
-  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-  color: var(--muted); pointer-events: none;
+.btn-acao-top:hover { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3); }
+.btn-acao-top .badge-dot {
+  position: absolute; top: -4px; right: -4px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--marca-coral); border: 2px solid var(--marca-escuro);
 }
+
+.search-wrap { position: relative; flex-shrink: 0; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.4); pointer-events: none; }
 .search-wrap input {
-  background: var(--surface2); border: 1.5px solid var(--border);
+  background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.15);
   border-radius: 8px; padding: 8px 12px 8px 34px;
-  font-size: 13px; font-family: 'Inter', sans-serif; color: var(--ink);
+  font-size: 13px; font-family: 'Inter', sans-serif; color: #fff;
   outline: none; width: 220px; transition: border-color 0.2s, box-shadow 0.2s;
 }
-.search-wrap input::placeholder { color: var(--muted); }
-.search-wrap input:focus { border-color: var(--novo); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.search-wrap input::placeholder { color: rgba(255,255,255,0.35); }
+.search-wrap input:focus { border-color: var(--marca-verde); box-shadow: 0 0 0 3px rgba(148,188,156,0.2); }
+
+/* User chip adaptado para topbar escura */
+.user-chip { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.user-chip-av {
+  width:30px; height:30px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700; color:#fff; flex-shrink:0;
+}
+.user-chip-nome { font-size:13px; font-weight:600; color:rgba(255,255,255,0.85); }
+
+.btn-sair-top {
+  font-size:12px; font-weight:600; padding:6px 12px; border-radius:8px;
+  border:1.5px solid rgba(244,92,84,0.35); background:rgba(244,92,84,0.1);
+  color:var(--marca-coral); font-family:'Inter',sans-serif; cursor:pointer;
+  transition:all .18s; white-space:nowrap; flex-shrink:0;
+}
+.btn-sair-top:hover { background:var(--marca-coral); color:#fff; border-color:var(--marca-coral); }
+
+#btn-voltar-painel {
+  font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 8px;
+  border: 1.5px solid rgba(148,188,156,0.4); background: rgba(148,188,156,0.12);
+  color: var(--marca-verde); font-family: 'Inter', sans-serif; cursor: pointer;
+  display: none; align-items: center; gap: 6px; transition: all .18s; flex-shrink: 0;
+}
+#btn-voltar-painel.visible { display: flex; }
+#btn-voltar-painel:hover { background: var(--marca-verde); color: var(--marca-escuro); }
 
 /* ── Board ──────────────────────────────────────────── */
 .board {
@@ -929,7 +1011,134 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 }
 .obs-rep-chip .obs-ico { font-size: 11px; flex-shrink: 0; margin-top: 1px; }
 .obs-rep-chip .obs-text { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-/* Resultado badge no card */
+/* ── Modal Novidades ─────────────────────────────────── */
+.novidades-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  padding-bottom: 14px; border-bottom: 2px solid var(--border);
+  flex-shrink: 0;
+}
+.novidades-versao {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  padding: 3px 10px; border-radius: 99px;
+  background: rgba(236,188,108,0.15); color: var(--marca-escuro);
+  border: 1.5px solid var(--marca-dourado);
+}
+.novidades-titulo { font-size: 17px; font-weight: 800; color: var(--ink); }
+.novidades-lista {
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: 52vh; overflow-y: auto; overflow-x: hidden;
+  padding-right: 4px; flex: 1;
+}
+.novidades-lista::-webkit-scrollbar { width: 5px; }
+.novidades-lista::-webkit-scrollbar-track { background: var(--border); border-radius: 99px; }
+.novidades-lista::-webkit-scrollbar-thumb { background: var(--marca-verde); border-radius: 99px; }
+.novidade-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; border-radius: 10px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+.novidade-ico { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.novidade-txt strong { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.novidade-txt span   { font-size: 12px; color: var(--ink2); line-height: 1.5; }
+#modal-novidades-overlay .modal {
+  display: flex; flex-direction: column; max-height: 88vh;
+}
+
+/* ── Modal Sugestões ─────────────────────────────────── */
+#modal-sug-overlay .modal { display: flex; flex-direction: column; max-height: 90vh; }
+.sug-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 14px; flex-shrink: 0; }
+.sug-tab {
+  padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+  color: var(--muted); border: none; border-bottom: 2.5px solid transparent;
+  margin-bottom: -2px; background: none; font-family: 'Inter', sans-serif;
+  transition: all .18s;
+}
+.sug-tab.ativo { color: var(--marca-escuro); border-bottom-color: var(--marca-dourado); }
+.sug-tab:hover:not(.ativo) { color: var(--ink2); }
+.sug-panel { display: none; flex-direction: column; flex: 1; overflow: hidden; min-height: 0; }
+.sug-panel.ativo { display: flex; }
+.sug-form { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex: 1; padding-right: 2px; }
+.sug-form::-webkit-scrollbar { width: 5px; }
+.sug-form::-webkit-scrollbar-thumb { background: var(--marca-verde); border-radius: 99px; }
+.sug-field { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+.sug-field label { font-size: 12px; font-weight: 600; color: var(--ink2); }
+.sug-field input, .sug-field textarea, .sug-field select {
+  font-size: 13px; font-family: 'Inter', sans-serif; color: var(--ink);
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 9px 12px; outline: none;
+  transition: border-color .2s, box-shadow .2s; resize: vertical;
+}
+.sug-field input:focus, .sug-field textarea:focus, .sug-field select:focus {
+  border-color: var(--marca-dourado); box-shadow: 0 0 0 3px rgba(236,188,108,0.18);
+}
+.btn-enviar-sug {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 20px; border-radius: 9px; border: none; cursor: pointer;
+  background: var(--marca-escuro); color: #fff;
+  font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif;
+  transition: all .18s; flex-shrink: 0;
+}
+.btn-enviar-sug:hover { background: var(--marca-dourado); color: var(--marca-escuro); }
+.btn-enviar-sug:disabled { opacity: .6; cursor: not-allowed; }
+.sug-ok { display:none; text-align:center; padding:20px; flex-shrink: 0; }
+.sug-ok.show { display:block; }
+.sug-ok-ico { font-size: 40px; margin-bottom: 10px; }
+.sug-ok-txt { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.sug-ok-sub { font-size: 12px; color: var(--muted); }
+/* Lista de sugestões */
+.sug-lista-wrap { display: flex; flex-direction: column; flex: 1; overflow: hidden; min-height: 0; }
+.sug-lista-contagem { font-size: 12px; color: var(--muted); margin-bottom: 10px; flex-shrink: 0; }
+.sug-lista {
+  display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto; flex: 1; padding-right: 4px;
+}
+.sug-lista::-webkit-scrollbar { width: 5px; }
+.sug-lista::-webkit-scrollbar-track { background: var(--border); border-radius: 99px; }
+.sug-lista::-webkit-scrollbar-thumb { background: var(--marca-verde); border-radius: 99px; }
+.sug-item {
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 12px 14px; animation: cardIn .25s ease; flex-shrink: 0;
+}
+.sug-item-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.sug-item-nome { font-size: 13px; font-weight: 700; color: var(--ink); }
+.sug-item-cat {
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  background: rgba(236,188,108,0.15); color: #5a3e00; border: 1px solid var(--marca-dourado);
+}
+.sug-item-time { font-size: 10px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+.sug-item-texto { font-size: 12.5px; color: var(--ink2); line-height: 1.55; }
+.btn-del-sug {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+  border-radius: 5px; border: 1.5px solid var(--can-border);
+  background: var(--can-bg); color: var(--can);
+  font-size: 10px; font-weight: 600; cursor: pointer;
+  font-family: 'Inter', sans-serif; transition: all .15s; margin-top: 8px;
+}
+.btn-del-sug:hover { background: var(--can); color: #fff; border-color: var(--can); }
+.sug-vazia { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+/* ── Notificação novo lead ───────────────────────────── */
+@keyframes cardNewBlink {
+  0%,100% { box-shadow: 0 0 0 0 rgba(148,188,156,0); border-color: var(--border); }
+  25%,75% { box-shadow: 0 0 0 6px rgba(148,188,156,0.55); border-color: var(--marca-verde); }
+  50%      { box-shadow: 0 0 0 10px rgba(148,188,156,0.3); border-color: var(--marca-verde); }
+}
+.card-new-blink { animation: cardNewBlink 0.8s ease 5 !important; }
+
+/* Paleta da marca no rodapé do modal sugestões */
+.marca-paleta {
+  display: flex; gap: 0; border-radius: 8px; overflow: hidden;
+  margin-top: 14px; height: 6px;
+}
+.marca-paleta span { flex: 1; }
+
+/* Blinking override para o btn-modulo no topbar escuro */
+.btn-modulo.blink {
+  animation: blinkBtn 1.1s ease infinite;
+  background: rgba(148,188,156,0.3); color: #fff; border-color: var(--marca-verde);
+}
 .resultado-chip {
   display: inline-flex; align-items: center; gap: 4px;
   font-size: 10px; font-weight: 700; padding: 2px 8px;
@@ -1040,11 +1249,14 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
   <div class="loading-label">Conectando ao Firebase…</div>
 </div>
 
+<!-- Faixa de cores da marca -->
+<div class="brand-stripe"></div>
+
 <!-- Topbar -->
 <div class="topbar" id="main-topbar" style="display:none">
   <div class="brand">
     <div class="brand-name">Prospecções</div>
-    <div class="version-badge">Versão 1.7</div>
+    <div class="version-badge">Versão 1.6</div>
   </div>
 
   <button id="btn-voltar-painel" onclick="voltarKanban()">
@@ -1054,12 +1266,18 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
   <div class="topbar-divider"></div>
 
   <div class="stat-row" id="stat-row-kanban">
-    <div class="stat-chip"><div class="live-dot"></div> Tempo real</div>
-    <div class="stat-chip">Total <b id="total-count">0</b></div>
-    <div class="stat-chip">Novos <b id="novo-count">0</b></div>
-    <div class="stat-chip">Rep. <b id="rep-count">0</b></div>
-    <div class="stat-chip">Florio <b id="florio-count">0</b></div>
-    <div class="stat-chip">Fortunato <b id="fortunato-count">0</b></div>
+    <div class="stat-chip stat-chip-toggle" id="stat-toggle-btn" onclick="toggleStats()" title="Clique para ver os totais">
+      <div class="live-dot"></div>
+      Tempo real
+      <span class="toggle-arrow">▼</span>
+    </div>
+    <div class="stat-chips-extra" id="stat-chips-extra">
+      <div class="stat-chip">Total <b id="total-count">0</b></div>
+      <div class="stat-chip">Novos <b id="novo-count">0</b></div>
+      <div class="stat-chip">Rep. <b id="rep-count">0</b></div>
+      <div class="stat-chip">Florio <b id="florio-count">0</b></div>
+      <div class="stat-chip">Fortunato <b id="fortunato-count">0</b></div>
+    </div>
   </div>
 
   <button class="btn-modulo" id="btn-reps" onclick="irParaReps()">
@@ -1079,8 +1297,21 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
     <input type="text" id="search" placeholder="Buscar cliente…" oninput="filtrar(this.value)">
   </div>
 
-  <div id="user-chip-wrap" class="user-chip" style="margin-left:auto">
-    <div class="user-chip-av" id="user-av" style="background:var(--novo)">H</div>
+  <!-- Ações globais: Novidades + Sugestões -->
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0">
+    <button class="btn-acao-top" id="btn-novidades" onclick="abrirModal('modal-novidades-overlay')" title="Novidades da versão">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Novidades
+      <span class="badge-dot" id="novidades-dot"></span>
+    </button>
+    <button class="btn-acao-top" onclick="abrirModalSugestao()" title="Enviar sugestão">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Sugestões
+    </button>
+  </div>
+
+  <div id="user-chip-wrap" class="user-chip">
+    <div class="user-chip-av" id="user-av" style="background:var(--marca-verde);color:var(--marca-escuro)">H</div>
     <span class="user-chip-nome" id="user-nome-display">Humberto</span>
   </div>
   <button class="btn-sair-top" onclick="fazerLogout()">↩ Sair</button>
@@ -1141,6 +1372,172 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
   </div>
 </div>
 
+<!-- Modal: Novidades da versão -->
+<div class="overlay" id="modal-novidades-overlay" onclick="fecharModal('modal-novidades-overlay')">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:560px">
+    <button class="modal-close" onclick="fecharModal('modal-novidades-overlay')">✕</button>
+    <div class="novidades-header">
+      <div>
+        <div class="novidades-versao">🚀 Versão 1.6</div>
+        <div class="novidades-titulo" style="margin-top:6px">O que há de novo</div>
+      </div>
+    </div>
+    <div class="novidades-lista">
+      <div class="novidade-item">
+        <div class="novidade-ico">🎨</div>
+        <div class="novidade-txt">
+          <strong>Identidade visual da marca</strong>
+          <span>Topbar redesenhada com as cores oficiais — verde, verde-escuro, dourado e coral — incluindo faixa decorativa no topo.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">🚦</div>
+        <div class="novidade-txt">
+          <strong>Urgência de atendimento (5 níveis)</strong>
+          <span>Cada card exibe badge colorido de 🟢 1º dia até 🔥 5º+ dia — quanto mais vermelho, mais urgente o retorno ao cliente.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">⏱️</div>
+        <div class="novidade-txt">
+          <strong>Tempo em tempo real</strong>
+          <span>Os tempos dos cards atualizam automaticamente a cada 30 segundos, sem precisar recarregar a página.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">👁️</div>
+        <div class="novidade-txt">
+          <strong>Observações clicáveis</strong>
+          <span>Clique em qualquer comentário de card para ver o texto completo em modal, sem cortes.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">⚠️</div>
+        <div class="novidade-txt">
+          <strong>Representante sem ação</strong>
+          <span>Quando um cliente é encaminhado e o representante não interage, o painel do Humberto mostra o tempo de espera em destaque laranja.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">🔒</div>
+        <div class="novidade-txt">
+          <strong>Trava de cadastro duplicado</strong>
+          <span>Ao tentar cadastrar ou editar um representante com número já existente, o sistema bloqueia e informa quem já usa aquele telefone.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">📋</div>
+        <div class="novidade-txt">
+          <strong>Aba Fornecedores</strong>
+          <span>Nova aba exclusiva para leads do formulário do site (Fornecedor, Representante externo, Criador de conteúdo). O botão pisca quando chega item novo.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">🔖</div>
+        <div class="novidade-txt">
+          <strong>Status do representante simplificado</strong>
+          <span>5 opções claras: Aguardando · Contatado · Negociando · Comprou · Desistiu. Ao marcar qualquer status, a view volta para "Todos" automaticamente.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">🔔</div>
+        <div class="novidade-txt">
+          <strong>Notificação de novo lead</strong>
+          <span>Ao chegar um novo lead: som de alerta, notificação do navegador, card piscando e título da aba alternando — nenhum lead passa despercebido.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">👤</div>
+        <div class="novidade-txt">
+          <strong>Usuário LNP — acesso de desenvolvimento</strong>
+          <span>Novo acesso com visão total do painel. Exclusivo para ver e gerenciar as sugestões enviadas pelos usuários, mantendo o feedback centralizado.</span>
+        </div>
+      </div>
+      <div class="novidade-item">
+        <div class="novidade-ico">📊</div>
+        <div class="novidade-txt">
+          <strong>Totais recolhíveis na topbar</strong>
+          <span>Clique em "Tempo real" para mostrar ou ocultar os chips de Total, Novos, Rep., Florio e Fortunato — mantendo a barra limpa em telas menores.</span>
+        </div>
+      </div>
+    </div>
+    <!-- Faixa de cores da marca -->
+    <div class="marca-paleta" style="margin-top:20px">
+      <span style="background:#344c54"></span>
+      <span style="background:#94bc9c"></span>
+      <span style="background:#ecbc6c"></span>
+      <span style="background:#f45c54"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Sugestões -->
+<div class="overlay" id="modal-sug-overlay" onclick="fecharModal('modal-sug-overlay')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="fecharModal('modal-sug-overlay')">✕</button>
+    <div class="modal-title" style="margin-bottom:12px">💡 Sugestões</div>
+
+    <!-- Tabs -->
+    <div class="sug-tabs" id="sug-tabs">
+      <button class="sug-tab ativo" onclick="sugAbrirTab('enviar')">✏️ Enviar</button>
+      <button class="sug-tab" id="tab-ver-sug" onclick="sugAbrirTab('ver')" style="display:none">📋 Ver sugestões <span id="sug-badge" style="display:none;background:var(--marca-coral);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:4px">0</span></button>
+    </div>
+
+    <!-- Painel Enviar -->
+    <div class="sug-panel ativo" id="sug-panel-enviar">
+      <div id="sug-form-wrap">
+        <div class="sug-form">
+          <div class="sug-field">
+            <label>Seu nome <span style="color:var(--marca-coral)">*</span></label>
+            <input type="text" id="sug-nome" placeholder="Como quer ser identificado?" maxlength="60">
+          </div>
+          <div class="sug-field">
+            <label>Categoria</label>
+            <select id="sug-categoria">
+              <option value="funcionalidade">✨ Nova funcionalidade</option>
+              <option value="melhoria">🔧 Melhoria no que já existe</option>
+              <option value="bug">🐛 Reportar problema</option>
+              <option value="design">🎨 Design / visual</option>
+              <option value="outro">💬 Outro</option>
+            </select>
+          </div>
+          <div class="sug-field">
+            <label>Sugestão <span style="color:var(--marca-coral)">*</span></label>
+            <textarea id="sug-texto" rows="4" placeholder="Descreva sua ideia com o máximo de detalhes possível…" maxlength="800"></textarea>
+          </div>
+          <button class="btn-enviar-sug" id="btn-enviar-sug" onclick="enviarSugestao()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Enviar sugestão
+          </button>
+        </div>
+      </div>
+      <div class="sug-ok" id="sug-ok">
+        <div class="sug-ok-ico">🎉</div>
+        <div class="sug-ok-txt">Sugestão enviada!</div>
+        <div class="sug-ok-sub">Obrigado. Sua ideia foi registrada e será analisada.</div>
+        <button onclick="fecharModal('modal-sug-overlay')" style="margin-top:16px;padding:8px 20px;border-radius:8px;border:none;background:var(--marca-escuro);color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">Fechar</button>
+      </div>
+    </div>
+
+    <!-- Painel Ver sugestões (apenas LNP) -->
+    <div class="sug-panel" id="sug-panel-ver">
+      <div class="sug-lista-wrap">
+        <div class="sug-lista-contagem" id="sug-lista-contagem"></div>
+        <div class="sug-lista" id="sug-lista-items">
+          <div class="sug-vazia">Carregando sugestões…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="marca-paleta" style="margin-top:12px">
+      <span style="background:#344c54"></span>
+      <span style="background:#94bc9c"></span>
+      <span style="background:#ecbc6c"></span>
+      <span style="background:#f45c54"></span>
+    </div>
+  </div>
+</div>
+
 <!-- Demo FAB -->
 <button class="demo-fab" id="demo-fab" onclick="toggleDemo()">
   <div class="dot"></div>
@@ -1170,9 +1567,10 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 // nome: deve ser EXATAMENTE igual ao cadastrado como representante
 // ════════════════════════════════════════════════════════════
 const USUARIOS = [
-  { usuario: "Humberto", senha: "Vingtsun", tipo: "admin" },
-  { usuario: "Leandro",  senha: "12345",   tipo: "rep"   },
-  { usuario: "SAUL - 2", senha: "12345",   tipo: "rep"   },
+  { usuario: "Humberto", senha: "Vingtsun",  tipo: "admin" },
+  { usuario: "LNP",      senha: "@Ln2020!",  tipo: "admin", superAdmin: true },
+  { usuario: "Leandro",  senha: "12345",     tipo: "rep"   },
+  { usuario: "SAUL - 2", senha: "12345",     tipo: "rep"   },
   // Adicione mais usuários abaixo:
   // { usuario: "NomeRep", senha: "senha", tipo: "rep" },
 ];
@@ -1254,13 +1652,18 @@ const SVG_ENTRAR = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" 
 
 function _aplicarLogin(user) {
   _usuarioLogado = user;
+  window._isSuperAdmin = user.superAdmin === true;  // LNP only
   document.getElementById('tela-login').style.display = 'none';
   document.getElementById('main-topbar').style.display = '';
   const btnEl = document.getElementById('btn-login');
   btnEl.disabled = false; btnEl.innerHTML = SVG_ENTRAR + ' Entrar';
-  const cor = user.tipo === 'admin' ? 'var(--novo)' : 'var(--rep)';
+  // Avatar: superAdmin em dourado, admin em verde, rep em roxo
+  const cor = window._isSuperAdmin ? 'var(--marca-dourado)' :
+              user.tipo === 'admin' ? 'var(--marca-verde)'  : 'var(--rep)';
+  const corText = window._isSuperAdmin ? 'var(--marca-escuro)' : '#fff';
   document.getElementById('user-av').style.background = cor;
-  document.getElementById('user-av').textContent      = user.usuario.charAt(0).toUpperCase();
+  document.getElementById('user-av').style.color = corText;
+  document.getElementById('user-av').textContent = user.usuario.charAt(0).toUpperCase();
   document.getElementById('user-nome-display').textContent = user.usuario;
   const wrap = document.getElementById('user-chip-wrap');
   if (user.tipo === 'rep') wrap.classList.add('rep'); else wrap.classList.remove('rep');
@@ -1272,8 +1675,11 @@ function _aplicarLogin(user) {
     document.getElementById('stat-row-kanban').style.display = '';
     document.getElementById('view-kanban').classList.add('active');
     if (!window._fbIniciado) { window._fbIniciado = true; iniciarFirebase(); }
-    // Inicia timer em tempo real
     iniciarTimerRealtime();
+    // Solicita permissão de notificação do navegador
+    if (Notification && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
   } else {
     document.getElementById('btn-reps').style.display        = 'none';
     document.getElementById('btn-fornecedores').style.display= 'none';
@@ -1469,13 +1875,13 @@ function rpRenderGrid() {
             ${jaContatado ? '✅ Contatado' : '📞 Registrar contato'}
           </button>
           <div class="rp-res-wrap">
-            <button class="btn-rp-res" onclick="rpToggleDrop('rpd-${c.id}')">🔖 Resultado ▾</button>
+            <button class="btn-rp-res" onclick="rpToggleDrop('rpd-${c.id}')">🔖 Status ▾</button>
             <div class="rp-dropdown" id="rpd-${c.id}">
+              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','aguardando')">⏳ Aguardando</div>
               <div class="rp-d-item" onclick="rpSetResultado('${c.id}','contatado')">📞 Contatado</div>
-              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','negociando')">🤝 Em negociação</div>
+              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','negociando')">🤝 Negociando</div>
               <div class="rp-d-item" onclick="rpSetResultado('${c.id}','comprou')">✅ Comprou</div>
               <div class="rp-d-item" onclick="rpSetResultado('${c.id}','desistiu')">❌ Desistiu</div>
-              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','aguardando')">⏳ Aguardando retorno</div>
             </div>
           </div>
           <button class="rp-a-btn" style="border-color:var(--can-border);background:var(--can-bg);color:var(--can);margin-left:4px"
@@ -1513,12 +1919,24 @@ window.rpMarcarContatado = async function(id) {
 
 window.rpSetResultado = async function(id, res) {
   document.querySelectorAll('.rp-dropdown').forEach(d => d.classList.remove('open'));
+  // ⚠️ NUNCA alterar o campo 'status' aqui — apenas resultadoRep e contatadoRep
   const upd = { resultadoRep: res };
   if (res !== 'aguardando') upd.contatadoRep = true;
   try {
     await db.collection(COLECAO).doc(id).update(upd);
-    const labels = { comprou:'Comprou ✅', negociando:'Em negociação 🤝', desistiu:'Desistiu ❌', contatado:'Contatado 📞', aguardando:'Aguardando ⏳' };
+    const labels = {
+      comprou:    '✅ Comprou',
+      negociando: '🤝 Negociando',
+      desistiu:   '❌ Desistiu',
+      contatado:  '📞 Contatado',
+      aguardando: '⏳ Aguardando'
+    };
     mostrarToast('Status: ' + (labels[res] || res));
+    // Vai para "Todos" para que o card continue visível após mudança de status
+    _rpFiltro = 'todos';
+    document.querySelectorAll('.rp-f-btn').forEach(b => b.classList.remove('ativo'));
+    const btnTodos = document.querySelector('.rp-f-btn[onclick*="todos"]');
+    if (btnTodos) btnTodos.classList.add('ativo');
   } catch(e) { mostrarToast('Erro: ' + e.message); }
 };
 
@@ -1551,7 +1969,13 @@ const firebaseConfig = {
 const COLECAO      = "clientes";
 const COLECAO_REPS = "representantes";
 const COLECAO_CLIENTES_REPS = "clientesRepresentantes";
-const COLECAO_FORNECEDORES  = "formulario_contatos"; // leads do formulário (Fornecedor, Representante, Criador de conteúdo)
+const COLECAO_FORNECEDORES  = "formulario_contatos";
+const COLECAO_SUGESTOES     = "sugestoes";
+
+// Estado: notificações e sugestões
+let _primeiraCarregadaClientes = false;
+let _prevClienteIds = new Set();
+let _sugestoes = [];
 
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
@@ -1566,6 +1990,22 @@ q.onSnapshot((snapshot) => {
   if (window._demoAtivo) return;
   const docs = [];
   snapshot.forEach(d => docs.push({ id: d.id, ...d.data() }));
+
+  // ── Detecção de novos leads ──────────────────────────────
+  if (!_primeiraCarregadaClientes) {
+    _primeiraCarregadaClientes = true;
+    docs.forEach(d => _prevClienteIds.add(d.id));
+  } else {
+    const novos = docs.filter(d => !_prevClienteIds.has(d.id));
+    if (novos.length > 0) {
+      novos.forEach(d => {
+        _prevClienteIds.add(d.id);
+        acionarNotificacaoNovoLead(d);
+      });
+    }
+    _prevClienteIds = new Set(docs.map(d => d.id));
+  }
+
   window._docsFirebase = docs;
   window.renderKanban(docs);
   renderRepsKanban();
@@ -1612,6 +2052,26 @@ db.collection(COLECAO_FORNECEDORES).orderBy("criadoEm", "desc").onSnapshot((snap
   console.warn("Fornecedores Firebase erro:", err);
 });
 
+// Escuta sugestões em tempo real (apenas LNP consegue deletar, mas todos recebem)
+db.collection(COLECAO_SUGESTOES).orderBy("criadoEm", "desc").onSnapshot((snapshot) => {
+  const anterior = _sugestoes.length;
+  _sugestoes = [];
+  snapshot.forEach(d => _sugestoes.push({ id: d.id, ...d.data() }));
+  // Atualiza badge na aba
+  const badge = document.getElementById('sug-badge');
+  if (badge) {
+    badge.textContent = _sugestoes.length;
+    badge.style.display = _sugestoes.length > 0 ? '' : 'none';
+  }
+  // Re-render se painel estiver aberto
+  const panelVer = document.getElementById('sug-panel-ver');
+  if (panelVer && panelVer.classList.contains('ativo')) renderSugestoes();
+  // Notifica LNP sobre nova sugestão
+  if (window._isSuperAdmin && _sugestoes.length > anterior && anterior >= 0) {
+    mostrarToast('💡 Nova sugestão recebida!');
+  }
+}, (err) => { console.warn("Sugestões Firebase erro:", err); });
+
 setTimeout(() => document.getElementById('loading').classList.add('hidden'), 4000);
 }
 
@@ -1641,6 +2101,15 @@ window.adicionarRep = async function() {
   if (fone.length < 10) { mostrarToast("Informe um WhatsApp válido com DDD"); return; }
   if (!senha)           { mostrarToast("Informe uma senha de acesso para o representante"); return; }
   if (senha.length < 4) { mostrarToast("A senha deve ter ao menos 4 caracteres"); return; }
+
+  // ── Trava de duplicidade por telefone ─────────────────────
+  const repsExistentes = window._reps || [];
+  const duplicado = repsExistentes.find(r => r.telefone && r.telefone.replace(/\D/g,'') === fone);
+  if (duplicado) {
+    _mostrarAvisoDuplicado(duplicado.nome, duplicado.telefone);
+    return;
+  }
+
   try {
     await db.collection(COLECAO_REPS).add({
       nome, telefone: fone, senha,
@@ -1649,8 +2118,51 @@ window.adicionarRep = async function() {
     document.getElementById('rep-nome-input').value   = '';
     document.getElementById('rep-fone-input').value   = '';
     document.getElementById('rep-senha-input').value  = '';
-    mostrarToast("Representante cadastrado");
+    _ocultarAvisoDuplicado();
+    mostrarToast("Representante cadastrado com sucesso!");
   } catch(e) { mostrarToast("Erro: " + e.message); }
+};
+
+// Exibe aviso de duplicidade abaixo do formulário
+function _mostrarAvisoDuplicado(nomeExistente, foneExistente) {
+  let aviso = document.getElementById('rep-duplicado-aviso');
+  if (!aviso) {
+    aviso = document.createElement('div');
+    aviso.id = 'rep-duplicado-aviso';
+    aviso.style.cssText = `
+      display:flex; align-items:flex-start; gap:12px;
+      margin-top:12px; padding:14px 16px; border-radius:10px;
+      background:#fff7ed; border:2px solid #f97316; color:#7c2d12;
+      font-size:13px; font-family:'Inter',sans-serif; animation:cardIn .25s ease;
+    `;
+    // Insere logo após o formulário de cadastro
+    const formCard = document.querySelector('.rep-form-card');
+    if (formCard) formCard.appendChild(aviso);
+  }
+  aviso.innerHTML = `
+    <span style="font-size:22px;flex-shrink:0">⚠️</span>
+    <div>
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:3px">
+        Representante já cadastrado com esse número
+      </div>
+      <div style="color:#92400e">
+        O telefone <strong>${formatFone(foneExistente)}</strong> já pertence a
+        <strong>${nomeExistente}</strong>. Verifique a lista abaixo antes de continuar.
+      </div>
+    </div>
+    <button onclick="_ocultarAvisoDuplicado()" style="
+      margin-left:auto; background:none; border:none; cursor:pointer;
+      font-size:16px; color:#9a3412; flex-shrink:0; padding:0 4px;
+    " title="Fechar">✕</button>
+  `;
+  aviso.style.display = 'flex';
+  // Faz scroll até o aviso
+  aviso.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+window._ocultarAvisoDuplicado = function() {
+  const aviso = document.getElementById('rep-duplicado-aviso');
+  if (aviso) aviso.style.display = 'none';
 };
 
 window.deletarRep = async function(id) {
@@ -1750,42 +2262,40 @@ function getUrgencyBadge(criadoEm) {
 }
 
 // Real-time updater: atualiza tempos a cada 30s sem recarregar a página
-function iniciarRealtimeTimer() {
-  setInterval(() => {
+function iniciarTimerRealtime() {
+  if (window._timerRealtimeId) clearInterval(window._timerRealtimeId);
+  window._timerRealtimeId = setInterval(() => {
     // Atualiza card-time com data-ts
     document.querySelectorAll('.card-time[data-ts]').forEach(el => {
       const ts = parseInt(el.getAttribute('data-ts'));
       if (!ts) return;
-      const fake = { seconds: ts };
-      el.textContent = tempoRelativo(fake);
+      el.textContent = tempoRelativo({ seconds: ts });
     });
     // Atualiza urgency badges
-    document.querySelectorAll('.time-urgency[data-urgency]').forEach(el => {
-      const parentTs = el.closest('[data-card-ts]');
-      if (!parentTs) return;
-      const ts = parseInt(parentTs.getAttribute('data-card-ts'));
+    document.querySelectorAll('[data-card-ts]').forEach(wrapper => {
+      const ts = parseInt(wrapper.getAttribute('data-card-ts'));
       if (!ts) return;
+      const badge = wrapper.querySelector('.time-urgency');
+      if (!badge) return;
       const fake = { seconds: ts };
       const lv = getUrgencyLevel(fake);
       const labels = ['','1º dia','2º dia','3º dia','4º dia','5º+ dia'];
       const icons  = ['','🟢','🟡','🟠','🔴','🔥'];
-      el.className = `time-urgency u${lv}`;
-      el.setAttribute('data-urgency', lv);
-      el.textContent = `${icons[lv]} ${labels[lv]}`;
+      badge.className = `time-urgency u${lv}`;
+      badge.setAttribute('data-urgency', lv);
+      badge.textContent = `${icons[lv]} ${labels[lv]}`;
     });
     // Atualiza rep-wait
     document.querySelectorAll('.rep-wait-badge[data-ts]').forEach(el => {
       const ts = parseInt(el.getAttribute('data-ts'));
       if (!ts) return;
-      const fake = { seconds: ts };
-      el.innerHTML = `⏳ Rep. sem ação: ${tempoRelativo(fake)}`;
+      el.innerHTML = `⏳ Rep. sem ação: ${tempoRelativo({ seconds: ts })}`;
     });
     // Atualiza forn-time
     document.querySelectorAll('.forn-time[data-ts]').forEach(el => {
       const ts = parseInt(el.getAttribute('data-ts'));
       if (!ts) return;
-      const fake = { seconds: ts };
-      el.textContent = tempoRelativo(fake);
+      el.textContent = tempoRelativo({ seconds: ts });
     });
   }, 30000);
 }
@@ -2246,6 +2756,7 @@ window.encaminharRep = function(clienteId, repId, repNome) {
     window._fbMoverStatus(clienteId, 'representante', {
       representanteNome: repNome,
       representanteId:   repId,
+      encaminhadoEm:     firebase.firestore.FieldValue.serverTimestamp(),
     });
     mostrarToast(`Encaminhado para ${repNome}`);
     fecharModal('modal-enc-overlay');
@@ -2257,20 +2768,33 @@ window.fecharModal = function(id) { document.getElementById(id).classList.remove
 
 // Navegação
 window.irParaReps = function() {
-  document.getElementById('view-kanban').classList.remove('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-reps').classList.add('active');
   document.getElementById('btn-reps').classList.add('active');
-  document.getElementById('search-wrap').style.display = 'none';
+  document.getElementById('btn-fornecedores').classList.remove('active');
   document.getElementById('btn-voltar-painel').classList.add('visible');
   renderRepsList();
   renderRepsKanban();
 };
 
+window.irParaFornecedores = function() {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-fornecedores').classList.add('active');
+  document.getElementById('btn-fornecedores').classList.add('active');
+  document.getElementById('btn-fornecedores').classList.remove('blink');
+  document.getElementById('btn-reps').classList.remove('active');
+  document.getElementById('btn-voltar-painel').classList.add('visible');
+  // Marca como vistos
+  window._fornecedoresVistos = (window._fornecedoresLeads || []).length;
+  window._fornecedoresNovos  = 0;
+  renderFornecedores();
+};
+
 window.voltarKanban = function() {
-  document.getElementById('view-reps').classList.remove('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-kanban').classList.add('active');
   document.getElementById('btn-reps').classList.remove('active');
-  document.getElementById('search-wrap').style.display = '';
+  document.getElementById('btn-fornecedores').classList.remove('active');
   document.getElementById('btn-voltar-painel').classList.remove('visible');
   renderBoard(_allDocs);
 };
@@ -2449,6 +2973,14 @@ window.salvarEdicaoRep = async function() {
   if (novoFone.length < 10) { mostrarToast('Telefone inválido'); return; }
   if (novaSenha && novaSenha.length < 4) { mostrarToast('A senha deve ter ao menos 4 caracteres'); return; }
 
+  // ── Trava de duplicidade na edição (ignora o próprio rep) ──
+  const repsExistentes = window._reps || [];
+  const duplicadoEdicao = repsExistentes.find(r => r.id !== id && r.telefone && r.telefone.replace(/\D/g,'') === novoFone);
+  if (duplicadoEdicao) {
+    mostrarToast(`⚠️ Esse número já pertence a ${duplicadoEdicao.nome}`);
+    return;
+  }
+
   const upd = { nome: novoNome, telefone: novoFone };
   if (novaSenha) upd.senha = novaSenha;
 
@@ -2509,6 +3041,291 @@ window.confirmarChamada = function(repTelefone, clienteNome, repNome) {
   const msg = encodeURIComponent(`Já chamou o cliente ${clienteNome}?`);
   window.open(`https://wa.me/${wa}?text=${msg}`, '_blank');
 };
+
+// ── Modal: ver observação completa ───────────────────────────
+window.verObsCompleta = function(texto, titulo) {
+  const txt = (texto || '').replace(/\\'/g, "'").replace(/&quot;/g, '"');
+  document.getElementById('modal-obs-titulo').textContent = titulo || 'Observação';
+  document.getElementById('modal-obs-texto').textContent  = txt;
+  document.getElementById('modal-obs-overlay').classList.add('open');
+};
+
+// ── Toggle stats chips ────────────────────────────────────────
+window.toggleStats = function() {
+  const extra = document.getElementById('stat-chips-extra');
+  const btn   = document.getElementById('stat-toggle-btn');
+  if (!extra) return;
+  const showing = extra.classList.toggle('visible');
+  btn.classList.toggle('expanded', showing);
+};
+
+// ── Modal Novidades: controla badge-dot ───────────────────────
+const NOVIDADES_KEY = 'novidades_visto_v1.6';
+window.abrirModal = function(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-novidades-overlay') {
+    localStorage.setItem(NOVIDADES_KEY, '1');
+    const dot = document.getElementById('novidades-dot');
+    if (dot) dot.style.display = 'none';
+  }
+};
+(function() {
+  if (!localStorage.getItem(NOVIDADES_KEY)) {
+    const show = () => {
+      const dot = document.getElementById('novidades-dot');
+      if (dot) dot.style.display = '';
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+    else show();
+  }
+})();
+
+// ── Notificações de novo lead ─────────────────────────────────
+function tocarSomNotificacao() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    // Dois bips curtos — tom agradável
+    [[0, 880], [0.18, 1100]].forEach(([t, freq]) => {
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + t);
+      gain.gain.setValueAtTime(0, ctx.currentTime + t);
+      gain.gain.linearRampToValueAtTime(0.28, ctx.currentTime + t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.22);
+      osc.start(ctx.currentTime + t);
+      osc.stop(ctx.currentTime + t + 0.25);
+    });
+  } catch(e) {}
+}
+
+function mostrarBrowserNotificacao(nome) {
+  if (typeof Notification === 'undefined') return;
+  const disparo = () => {
+    try {
+      new Notification('🔔 Novo Lead!', {
+        body: nome ? `${nome} entrou em contato` : 'Um novo lead chegou no painel',
+        icon: 'https://cdn-icons-png.flaticon.com/512/1827/1827392.png',
+        tag:  'novo-lead'
+      });
+    } catch(e) {}
+  };
+  if (Notification.permission === 'granted') disparo();
+  else if (Notification.permission !== 'denied') Notification.requestPermission().then(p => { if (p === 'granted') disparo(); });
+}
+
+let _tabBlinkId = null;
+function iniciarTabBlink() {
+  if (_tabBlinkId) return;
+  const original = document.title;
+  let alt = false;
+  _tabBlinkId = setInterval(() => {
+    document.title = alt ? '🔔 Novo Lead!' : original;
+    alt = !alt;
+  }, 900);
+  setTimeout(() => {
+    if (_tabBlinkId) { clearInterval(_tabBlinkId); _tabBlinkId = null; }
+    document.title = original;
+  }, 28000);
+}
+
+function acionarNotificacaoNovoLead(cliente) {
+  tocarSomNotificacao();
+  mostrarBrowserNotificacao(cliente.nome);
+  iniciarTabBlink();
+  // Piscar o card correspondente após render
+  setTimeout(() => {
+    const card = document.querySelector(`[data-id="${cliente.id}"]`);
+    if (card) {
+      card.classList.add('card-new-blink');
+      setTimeout(() => card.classList.remove('card-new-blink'), 5000);
+    }
+  }, 600);
+}
+
+// ── Sugestões — Tabs ──────────────────────────────────────────
+window.sugAbrirTab = function(tab) {
+  document.querySelectorAll('.sug-tab').forEach(b => b.classList.remove('ativo'));
+  document.querySelectorAll('.sug-panel').forEach(p => p.classList.remove('ativo'));
+  if (tab === 'enviar') {
+    document.querySelector('.sug-tab[onclick*="enviar"]').classList.add('ativo');
+    document.getElementById('sug-panel-enviar').classList.add('ativo');
+  } else {
+    document.querySelector('.sug-tab[onclick*="ver"]').classList.add('ativo');
+    document.getElementById('sug-panel-ver').classList.add('ativo');
+    renderSugestoes();
+  }
+};
+
+window.abrirModalSugestao = function() {
+  // Reseta painel envio
+  document.getElementById('sug-form-wrap').style.display = '';
+  document.getElementById('sug-ok').classList.remove('show');
+  document.getElementById('sug-nome').value    = '';
+  document.getElementById('sug-texto').value   = '';
+  document.getElementById('sug-categoria').value = 'funcionalidade';
+  const btn = document.getElementById('btn-enviar-sug');
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Enviar sugestão`;
+  // Pré-preenche nome
+  const nomeLogado = document.getElementById('user-nome-display')?.textContent || '';
+  if (nomeLogado) document.getElementById('sug-nome').value = nomeLogado;
+  // Mostra aba "Ver sugestões" apenas para LNP
+  const tabVer = document.getElementById('tab-ver-sug');
+  if (tabVer) tabVer.style.display = window._isSuperAdmin ? '' : 'none';
+  // Abre sempre na aba "Enviar"
+  sugAbrirTab('enviar');
+  document.getElementById('modal-sug-overlay').classList.add('open');
+};
+
+window.enviarSugestao = async function() {
+  const nome      = document.getElementById('sug-nome').value.trim();
+  const texto     = document.getElementById('sug-texto').value.trim();
+  const categoria = document.getElementById('sug-categoria').value;
+  if (!nome)  { mostrarToast('Informe seu nome'); return; }
+  if (!texto) { mostrarToast('Escreva sua sugestão'); return; }
+  const btn = document.getElementById('btn-enviar-sug');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    await db.collection(COLECAO_SUGESTOES).add({
+      nome, texto, categoria,
+      usuario:  window._usuarioLogado?.usuario || '—',
+      criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById('sug-form-wrap').style.display = 'none';
+    document.getElementById('sug-ok').classList.add('show');
+  } catch(e) {
+    mostrarToast('Erro ao enviar: ' + e.message);
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Enviar sugestão`;
+  }
+};
+
+function renderSugestoes() {
+  const container = document.getElementById('sug-lista-items');
+  const contagem  = document.getElementById('sug-lista-contagem');
+  if (!container) return;
+  if (!_sugestoes.length) {
+    container.innerHTML = `<div class="sug-vazia">📭 Nenhuma sugestão recebida ainda.<br><span style="font-size:11px">Quando alguém enviar, aparecerá aqui.</span></div>`;
+    if (contagem) contagem.textContent = '0 sugestões';
+    return;
+  }
+  if (contagem) contagem.textContent = `${_sugestoes.length} sugestão(ões) recebida(s)`;
+  const catLabel = { funcionalidade:'✨ Funcionalidade', melhoria:'🔧 Melhoria', bug:'🐛 Problema', design:'🎨 Design', outro:'💬 Outro' };
+  container.innerHTML = _sugestoes.map(s => {
+    const ts = getTsSeconds(s.criadoEm);
+    return `<div class="sug-item">
+      <div class="sug-item-header">
+        <span class="sug-item-nome">${s.nome||'—'}</span>
+        <span class="sug-item-cat">${catLabel[s.categoria]||s.categoria}</span>
+        <span class="sug-item-time" data-ts="${ts}">${tempoRelativo(s.criadoEm)}</span>
+      </div>
+      <div class="sug-item-texto">${s.texto||''}</div>
+      <button class="btn-del-sug" onclick="deletarSugestao('${s.id}')">🗑️ Remover</button>
+    </div>`;
+  }).join('');
+}
+
+window.deletarSugestao = async function(id) {
+  if (!window._isSuperAdmin) return;
+  if (!confirm('Remover esta sugestão?')) return;
+  try {
+    await db.collection(COLECAO_SUGESTOES).doc(id).delete();
+    mostrarToast('Sugestão removida');
+  } catch(e) { mostrarToast('Erro: ' + e.message); }
+};
+
+// ── Render Fornecedores ───────────────────────────────────────
+function renderFornecedores() {
+  const root = document.getElementById('fornecedores-root');
+  if (!root) return;
+  const lista = window._fornecedoresLeads || [];
+
+  const segCfg = {
+    'Fornecedor'           : { cls:'fornecedor',        ico:'🏭', cor:'#059669', bg:'#ecfdf5', brd:'#a7f3d0' },
+    'Representante'        : { cls:'representante-ext', ico:'🤝', cor:'#7c3aed', bg:'#f5f3ff', brd:'#ddd6fe' },
+    'Criador de conteúdo'  : { cls:'criador',           ico:'🎬', cor:'#db2777', bg:'#fdf2f8', brd:'#fbcfe8' },
+    'Criador de Conteúdo'  : { cls:'criador',           ico:'🎬', cor:'#db2777', bg:'#fdf2f8', brd:'#fbcfe8' },
+  };
+
+  root.innerHTML = `
+    <div class="forn-page-header">
+      <div>
+        <div class="forn-page-title">📋 Fornecedores & Parceiros</div>
+        <div class="forn-sub">Contatos recebidos pelo formulário do site</div>
+      </div>
+      <button onclick="voltarKanban()" style="margin-left:auto;display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface);color:var(--ink2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">
+        ← Voltar ao Painel
+      </button>
+    </div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:4px">${lista.length} contato(s) recebido(s)</div>
+  `;
+
+  if (lista.length === 0) {
+    root.innerHTML += `
+      <div style="text-align:center;padding:60px 20px;background:var(--surface);border-radius:12px;border:1.5px dashed var(--border2);margin-top:16px">
+        <div style="font-size:36px;margin-bottom:12px">📭</div>
+        <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px">Nenhum contato ainda</div>
+        <div style="font-size:13px;color:var(--muted)">Quando alguém preencher o formulário do site, aparecerá aqui.</div>
+      </div>`;
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'forn-grid';
+
+  lista.forEach((item, i) => {
+    const seg = item.segmento || item.tipo || 'Fornecedor';
+    const cfg = segCfg[seg] || segCfg['Fornecedor'];
+    const ts  = getTsSeconds(item.criadoEm);
+    const isNovo = (Date.now()/1000 - ts) < 86400; // menos de 24h = novo
+
+    const div = document.createElement('div');
+    div.className = `forn-card ${cfg.cls}`;
+    div.style.animationDelay = `${i * 0.05}s`;
+    div.innerHTML = `
+      <div class="forn-card-stripe"></div>
+      <div class="forn-card-body">
+        <div class="forn-card-nome">${item.nome || '—'}</div>
+        <span class="forn-card-seg" style="background:${cfg.bg};color:${cfg.cor};border:1.5px solid ${cfg.brd}">
+          ${cfg.ico} ${seg}
+        </span>
+        <div class="forn-card-info">
+          ${item.email    ? `<div class="forn-card-info-row">📧 <span>${item.email}</span></div>` : ''}
+          ${item.telefone ? `<div class="forn-card-info-row">📞 <span><strong>${item.telefone}</strong></span></div>` : ''}
+          ${item.empresa  ? `<div class="forn-card-info-row">🏢 <span>${item.empresa}</span></div>` : ''}
+          ${item.cidade   ? `<div class="forn-card-info-row">📍 <span>${item.cidade}${item.estado?', '+item.estado:''}</span></div>` : ''}
+        </div>
+        ${item.mensagem ? `<div class="forn-card-msg" style="cursor:pointer" onclick="verObsCompleta('${(item.mensagem||'').replace(/'/g,"\\'").replace(/"/g,'&quot;')}','Mensagem de ${item.nome||'contato'}')" title="Clique para ver completa">
+          💬 ${item.mensagem.length > 100 ? item.mensagem.slice(0,100)+'…' : item.mensagem}
+        </div>` : ''}
+      </div>
+      <div class="forn-card-footer">
+        <span class="forn-time" data-ts="${ts}">${tempoRelativo(item.criadoEm)}</span>
+        ${isNovo ? `<span class="forn-novo-badge">🆕 Novo</span>` : ''}
+        ${item.telefone ? `<a href="https://wa.me/55${item.telefone.replace(/\D/g,'')}" target="_blank" rel="noopener"
+          style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;background:#dcfce7;color:#15803d;border:1.5px solid #86efac;font-size:10px;font-weight:700;text-decoration:none">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>` : ''}
+        <button class="btn-del-forn" onclick="deletarFornecedor('${item.id}')">🗑️</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+
+  root.appendChild(grid);
+}
+
+window.deletarFornecedor = async function(id) {
+  if (!confirm('Remover este contato do painel?')) return;
+  try {
+    await db.collection(COLECAO_FORNECEDORES).doc(id).delete();
+    mostrarToast('Contato removido');
+  } catch(e) { mostrarToast('Erro: ' + e.message); }
+};
+
 const repFoneInput = document.getElementById('rep-fone-input');
 if (repFoneInput) {
   repFoneInput.addEventListener('input', function() {
