@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prospecções Versão 1.6</title>
+<title>Prospecções Versão 1.7</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -1044,7 +1044,7 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 <div class="topbar" id="main-topbar" style="display:none">
   <div class="brand">
     <div class="brand-name">Prospecções</div>
-    <div class="version-badge">Versão 1.6</div>
+    <div class="version-badge">Versão 1.7</div>
   </div>
 
   <button id="btn-voltar-painel" onclick="voltarKanban()">
@@ -1469,13 +1469,13 @@ function rpRenderGrid() {
             ${jaContatado ? '✅ Contatado' : '📞 Registrar contato'}
           </button>
           <div class="rp-res-wrap">
-            <button class="btn-rp-res" onclick="rpToggleDrop('rpd-${c.id}')">🔖 Status ▾</button>
+            <button class="btn-rp-res" onclick="rpToggleDrop('rpd-${c.id}')">🔖 Resultado ▾</button>
             <div class="rp-dropdown" id="rpd-${c.id}">
-              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','aguardando')">⏳ Aguardando</div>
               <div class="rp-d-item" onclick="rpSetResultado('${c.id}','contatado')">📞 Contatado</div>
-              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','negociando')">🤝 Negociando</div>
+              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','negociando')">🤝 Em negociação</div>
               <div class="rp-d-item" onclick="rpSetResultado('${c.id}','comprou')">✅ Comprou</div>
               <div class="rp-d-item" onclick="rpSetResultado('${c.id}','desistiu')">❌ Desistiu</div>
+              <div class="rp-d-item" onclick="rpSetResultado('${c.id}','aguardando')">⏳ Aguardando retorno</div>
             </div>
           </div>
           <button class="rp-a-btn" style="border-color:var(--can-border);background:var(--can-bg);color:var(--can);margin-left:4px"
@@ -1513,24 +1513,12 @@ window.rpMarcarContatado = async function(id) {
 
 window.rpSetResultado = async function(id, res) {
   document.querySelectorAll('.rp-dropdown').forEach(d => d.classList.remove('open'));
-  // ⚠️ NUNCA alterar o campo 'status' aqui — apenas resultadoRep e contatadoRep
   const upd = { resultadoRep: res };
   if (res !== 'aguardando') upd.contatadoRep = true;
   try {
     await db.collection(COLECAO).doc(id).update(upd);
-    const labels = {
-      comprou:    '✅ Comprou',
-      negociando: '🤝 Negociando',
-      desistiu:   '❌ Desistiu',
-      contatado:  '📞 Contatado',
-      aguardando: '⏳ Aguardando'
-    };
+    const labels = { comprou:'Comprou ✅', negociando:'Em negociação 🤝', desistiu:'Desistiu ❌', contatado:'Contatado 📞', aguardando:'Aguardando ⏳' };
     mostrarToast('Status: ' + (labels[res] || res));
-    // Vai para "Todos" para que o card continue visível após mudança de status
-    _rpFiltro = 'todos';
-    document.querySelectorAll('.rp-f-btn').forEach(b => b.classList.remove('ativo'));
-    const btnTodos = document.querySelector('.rp-f-btn[onclick*="todos"]');
-    if (btnTodos) btnTodos.classList.add('ativo');
   } catch(e) { mostrarToast('Erro: ' + e.message); }
 };
 
@@ -1762,40 +1750,42 @@ function getUrgencyBadge(criadoEm) {
 }
 
 // Real-time updater: atualiza tempos a cada 30s sem recarregar a página
-function iniciarTimerRealtime() {
-  if (window._timerRealtimeId) clearInterval(window._timerRealtimeId);
-  window._timerRealtimeId = setInterval(() => {
+function iniciarRealtimeTimer() {
+  setInterval(() => {
     // Atualiza card-time com data-ts
     document.querySelectorAll('.card-time[data-ts]').forEach(el => {
       const ts = parseInt(el.getAttribute('data-ts'));
       if (!ts) return;
-      el.textContent = tempoRelativo({ seconds: ts });
+      const fake = { seconds: ts };
+      el.textContent = tempoRelativo(fake);
     });
     // Atualiza urgency badges
-    document.querySelectorAll('[data-card-ts]').forEach(wrapper => {
-      const ts = parseInt(wrapper.getAttribute('data-card-ts'));
+    document.querySelectorAll('.time-urgency[data-urgency]').forEach(el => {
+      const parentTs = el.closest('[data-card-ts]');
+      if (!parentTs) return;
+      const ts = parseInt(parentTs.getAttribute('data-card-ts'));
       if (!ts) return;
-      const badge = wrapper.querySelector('.time-urgency');
-      if (!badge) return;
       const fake = { seconds: ts };
       const lv = getUrgencyLevel(fake);
       const labels = ['','1º dia','2º dia','3º dia','4º dia','5º+ dia'];
       const icons  = ['','🟢','🟡','🟠','🔴','🔥'];
-      badge.className = `time-urgency u${lv}`;
-      badge.setAttribute('data-urgency', lv);
-      badge.textContent = `${icons[lv]} ${labels[lv]}`;
+      el.className = `time-urgency u${lv}`;
+      el.setAttribute('data-urgency', lv);
+      el.textContent = `${icons[lv]} ${labels[lv]}`;
     });
     // Atualiza rep-wait
     document.querySelectorAll('.rep-wait-badge[data-ts]').forEach(el => {
       const ts = parseInt(el.getAttribute('data-ts'));
       if (!ts) return;
-      el.innerHTML = `⏳ Rep. sem ação: ${tempoRelativo({ seconds: ts })}`;
+      const fake = { seconds: ts };
+      el.innerHTML = `⏳ Rep. sem ação: ${tempoRelativo(fake)}`;
     });
     // Atualiza forn-time
     document.querySelectorAll('.forn-time[data-ts]').forEach(el => {
       const ts = parseInt(el.getAttribute('data-ts'));
       if (!ts) return;
-      el.textContent = tempoRelativo({ seconds: ts });
+      const fake = { seconds: ts };
+      el.textContent = tempoRelativo(fake);
     });
   }, 30000);
 }
@@ -2256,7 +2246,6 @@ window.encaminharRep = function(clienteId, repId, repNome) {
     window._fbMoverStatus(clienteId, 'representante', {
       representanteNome: repNome,
       representanteId:   repId,
-      encaminhadoEm:     firebase.firestore.FieldValue.serverTimestamp(),
     });
     mostrarToast(`Encaminhado para ${repNome}`);
     fecharModal('modal-enc-overlay');
@@ -2268,33 +2257,20 @@ window.fecharModal = function(id) { document.getElementById(id).classList.remove
 
 // Navegação
 window.irParaReps = function() {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-kanban').classList.remove('active');
   document.getElementById('view-reps').classList.add('active');
   document.getElementById('btn-reps').classList.add('active');
-  document.getElementById('btn-fornecedores').classList.remove('active');
+  document.getElementById('search-wrap').style.display = 'none';
   document.getElementById('btn-voltar-painel').classList.add('visible');
   renderRepsList();
   renderRepsKanban();
 };
 
-window.irParaFornecedores = function() {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-fornecedores').classList.add('active');
-  document.getElementById('btn-fornecedores').classList.add('active');
-  document.getElementById('btn-fornecedores').classList.remove('blink');
-  document.getElementById('btn-reps').classList.remove('active');
-  document.getElementById('btn-voltar-painel').classList.add('visible');
-  // Marca como vistos
-  window._fornecedoresVistos = (window._fornecedoresLeads || []).length;
-  window._fornecedoresNovos  = 0;
-  renderFornecedores();
-};
-
 window.voltarKanban = function() {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-reps').classList.remove('active');
   document.getElementById('view-kanban').classList.add('active');
   document.getElementById('btn-reps').classList.remove('active');
-  document.getElementById('btn-fornecedores').classList.remove('active');
+  document.getElementById('search-wrap').style.display = '';
   document.getElementById('btn-voltar-painel').classList.remove('visible');
   renderBoard(_allDocs);
 };
@@ -2533,104 +2509,6 @@ window.confirmarChamada = function(repTelefone, clienteNome, repNome) {
   const msg = encodeURIComponent(`Já chamou o cliente ${clienteNome}?`);
   window.open(`https://wa.me/${wa}?text=${msg}`, '_blank');
 };
-// ── Modal: ver observação completa ───────────────────────────
-window.verObsCompleta = function(texto, titulo) {
-  const txt = texto.replace(/\\'/g, "'").replace(/&quot;/g, '"');
-  document.getElementById('modal-obs-titulo').textContent = titulo || 'Observação';
-  document.getElementById('modal-obs-texto').textContent  = txt;
-  document.getElementById('modal-obs-overlay').classList.add('open');
-};
-
-// ── Render Fornecedores ───────────────────────────────────────
-function renderFornecedores() {
-  const root = document.getElementById('fornecedores-root');
-  if (!root) return;
-  const lista = window._fornecedoresLeads || [];
-
-  const segCfg = {
-    'Fornecedor'           : { cls:'fornecedor',        ico:'🏭', cor:'#059669', bg:'#ecfdf5', brd:'#a7f3d0' },
-    'Representante'        : { cls:'representante-ext', ico:'🤝', cor:'#7c3aed', bg:'#f5f3ff', brd:'#ddd6fe' },
-    'Criador de conteúdo'  : { cls:'criador',           ico:'🎬', cor:'#db2777', bg:'#fdf2f8', brd:'#fbcfe8' },
-    'Criador de Conteúdo'  : { cls:'criador',           ico:'🎬', cor:'#db2777', bg:'#fdf2f8', brd:'#fbcfe8' },
-  };
-
-  root.innerHTML = `
-    <div class="forn-page-header">
-      <div>
-        <div class="forn-page-title">📋 Fornecedores & Parceiros</div>
-        <div class="forn-sub">Contatos recebidos pelo formulário do site</div>
-      </div>
-      <button onclick="voltarKanban()" style="margin-left:auto;display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface);color:var(--ink2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">
-        ← Voltar ao Painel
-      </button>
-    </div>
-    <div style="font-size:13px;color:var(--muted);margin-bottom:4px">${lista.length} contato(s) recebido(s)</div>
-  `;
-
-  if (lista.length === 0) {
-    root.innerHTML += `
-      <div style="text-align:center;padding:60px 20px;background:var(--surface);border-radius:12px;border:1.5px dashed var(--border2);margin-top:16px">
-        <div style="font-size:36px;margin-bottom:12px">📭</div>
-        <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px">Nenhum contato ainda</div>
-        <div style="font-size:13px;color:var(--muted)">Quando alguém preencher o formulário do site, aparecerá aqui.</div>
-      </div>`;
-    return;
-  }
-
-  const grid = document.createElement('div');
-  grid.className = 'forn-grid';
-
-  lista.forEach((item, i) => {
-    const seg = item.segmento || item.tipo || 'Fornecedor';
-    const cfg = segCfg[seg] || segCfg['Fornecedor'];
-    const ts  = getTsSeconds(item.criadoEm);
-    const isNovo = (Date.now()/1000 - ts) < 86400; // menos de 24h = novo
-
-    const div = document.createElement('div');
-    div.className = `forn-card ${cfg.cls}`;
-    div.style.animationDelay = `${i * 0.05}s`;
-    div.innerHTML = `
-      <div class="forn-card-stripe"></div>
-      <div class="forn-card-body">
-        <div class="forn-card-nome">${item.nome || '—'}</div>
-        <span class="forn-card-seg" style="background:${cfg.bg};color:${cfg.cor};border:1.5px solid ${cfg.brd}">
-          ${cfg.ico} ${seg}
-        </span>
-        <div class="forn-card-info">
-          ${item.email    ? `<div class="forn-card-info-row">📧 <span>${item.email}</span></div>` : ''}
-          ${item.telefone ? `<div class="forn-card-info-row">📞 <span><strong>${item.telefone}</strong></span></div>` : ''}
-          ${item.empresa  ? `<div class="forn-card-info-row">🏢 <span>${item.empresa}</span></div>` : ''}
-          ${item.cidade   ? `<div class="forn-card-info-row">📍 <span>${item.cidade}${item.estado?', '+item.estado:''}</span></div>` : ''}
-        </div>
-        ${item.mensagem ? `<div class="forn-card-msg" style="cursor:pointer" onclick="verObsCompleta('${(item.mensagem||'').replace(/'/g,"\\'").replace(/"/g,'&quot;')}','Mensagem de ${item.nome||'contato'}')" title="Clique para ver completa">
-          💬 ${item.mensagem.length > 100 ? item.mensagem.slice(0,100)+'…' : item.mensagem}
-        </div>` : ''}
-      </div>
-      <div class="forn-card-footer">
-        <span class="forn-time" data-ts="${ts}">${tempoRelativo(item.criadoEm)}</span>
-        ${isNovo ? `<span class="forn-novo-badge">🆕 Novo</span>` : ''}
-        ${item.telefone ? `<a href="https://wa.me/55${item.telefone.replace(/\D/g,'')}" target="_blank" rel="noopener"
-          style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;background:#dcfce7;color:#15803d;border:1.5px solid #86efac;font-size:10px;font-weight:700;text-decoration:none">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          WhatsApp
-        </a>` : ''}
-        <button class="btn-del-forn" onclick="deletarFornecedor('${item.id}')">🗑️</button>
-      </div>
-    `;
-    grid.appendChild(div);
-  });
-
-  root.appendChild(grid);
-}
-
-window.deletarFornecedor = async function(id) {
-  if (!confirm('Remover este contato do painel?')) return;
-  try {
-    await db.collection(COLECAO_FORNECEDORES).doc(id).delete();
-    mostrarToast('Contato removido');
-  } catch(e) { mostrarToast('Erro: ' + e.message); }
-};
-
 const repFoneInput = document.getElementById('rep-fone-input');
 if (repFoneInput) {
   repFoneInput.addEventListener('input', function() {
