@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prospecções Versão 1.6</title>
+<title>Prospecções Versão 1.7</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -450,11 +450,32 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 }
 .rep-page-header {
   display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
-  flex-wrap: wrap;
+  flex-wrap: wrap; justify-content: space-between;
 }
 .rep-page-title {
   font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 800;
   color: var(--ink); letter-spacing: -0.02em;
+}
+.rep-search-wrap {
+  position: relative; display: flex; align-items: center;
+}
+.rep-search-wrap svg {
+  position: absolute; left: 10px; color: var(--muted); pointer-events: none;
+}
+.rep-search-wrap input {
+  padding: 8px 12px 8px 34px; border-radius: 9px;
+  border: 1.5px solid var(--border2); background: var(--surface);
+  font-size: 13px; font-family: 'Inter', sans-serif; color: var(--ink);
+  outline: none; width: 230px; transition: border-color .2s, box-shadow .2s;
+}
+.rep-search-wrap input::placeholder { color: var(--muted); }
+.rep-search-wrap input:focus {
+  border-color: var(--marca-verde); box-shadow: 0 0 0 3px rgba(148,188,156,0.18);
+}
+.rep-no-result {
+  text-align: center; padding: 40px 20px; color: var(--muted);
+  font-size: 13px; background: var(--surface);
+  border-radius: 12px; border: 1.5px dashed var(--border2); margin-top: 16px;
 }
 .btn-back {
   display: flex; align-items: center; gap: 6px;
@@ -1256,7 +1277,7 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 <div class="topbar" id="main-topbar" style="display:none">
   <div class="brand">
     <div class="brand-name">Prospecções</div>
-    <div class="version-badge">Versão 1.6</div>
+    <div class="version-badge">Versão 1.7</div>
   </div>
 
   <button id="btn-voltar-painel" onclick="voltarKanban()">
@@ -1326,6 +1347,10 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 <div class="view" id="view-reps">
   <div class="rep-page-header">
     <div class="rep-page-title">Representantes</div>
+    <div class="rep-search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="rep-search-input" placeholder="Buscar representante…" oninput="filtrarReps(this.value)">
+    </div>
   </div>
 
   <div class="rep-form-card">
@@ -1378,11 +1403,28 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
     <button class="modal-close" onclick="fecharModal('modal-novidades-overlay')">✕</button>
     <div class="novidades-header">
       <div>
-        <div class="novidades-versao">🚀 Versão 1.6</div>
+        <div class="novidades-versao">🚀 Versão 1.7</div>
         <div class="novidades-titulo" style="margin-top:6px">O que há de novo</div>
       </div>
     </div>
     <div class="novidades-lista">
+      <!-- ── v1.7 ── -->
+      <div class="novidade-item" style="border-color:var(--marca-verde);background:rgba(148,188,156,0.07)">
+        <div class="novidade-ico">🔧</div>
+        <div class="novidade-txt">
+          <strong>Correção: observações não abriam em alguns cards</strong>
+          <span>Textos com aspas, acentos, quebras de linha ou caracteres especiais quebravam o clique. Corrigido com sistema de cache — qualquer texto abre corretamente agora.</span>
+        </div>
+      </div>
+      <div class="novidade-item" style="border-color:var(--marca-verde);background:rgba(148,188,156,0.07)">
+        <div class="novidade-ico">🔍</div>
+        <div class="novidade-txt">
+          <strong>Busca de representantes</strong>
+          <span>Campo de pesquisa na página de Representantes para localizar rapidamente por nome — filtra tanto a lista quanto o kanban de clientes atribuídos.</span>
+        </div>
+      </div>
+      <!-- ── v1.6 (histórico) ── -->
+      <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;padding:8px 4px 4px">Versão 1.6</div>
       <div class="novidade-item">
         <div class="novidade-ico">🎨</div>
         <div class="novidade-txt">
@@ -1577,6 +1619,12 @@ const USUARIOS = [
 
 // Estado de autenticação
 let _usuarioLogado = null;  // { usuario, tipo }
+
+// Cache de textos para obs modal (evita quebrar onclick com caracteres especiais)
+window._obsCache = {};
+
+// Estado da busca de representantes
+let _repSearchQuery = '';
 
 // ── Helpers login ──────────────────────────────────────────
 window.loginToggleOlho = function() {
@@ -2469,20 +2517,24 @@ function renderBoard(docs) {
 
       let obsHTML = '';
       if (c.mensagem && c.mensagem.trim()) {
-        const textoSeguro = (c.mensagem||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
-        obsHTML = `<div class="obs-chip" onclick="event.stopPropagation();verObsCompleta('${textoSeguro}','Observação do cliente')" title="Clique para ver completo">
+        const obsKey = `obs_${c.id}`;
+        window._obsCache[obsKey] = c.mensagem;
+        const preview = c.mensagem.length > 80 ? c.mensagem.slice(0, 80) + '…' : c.mensagem;
+        obsHTML = `<div class="obs-chip" onclick="event.stopPropagation();verObsCompleta('${obsKey}','Observação do cliente')" title="Clique para ver completo">
           <span class="obs-ico">💬</span>
-          <span class="obs-text">${c.mensagem}</span>
+          <span class="obs-text">${preview.replace(/</g,'&lt;')}</span>
         </div>`;
       }
 
       // Observação e resultado do representante (visível para o admin)
       let obsRepHTML = '';
       if (c.observacaoRep && c.observacaoRep.trim()) {
-        const textoRepSeg = (c.observacaoRep||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
-        obsRepHTML = `<div class="obs-rep-chip" onclick="event.stopPropagation();verObsCompleta('${textoRepSeg}','Anotação do Representante')" title="Clique para ver completo">
+        const obsRepKey = `obsrep_${c.id}`;
+        window._obsCache[obsRepKey] = c.observacaoRep;
+        const previewRep = c.observacaoRep.length > 80 ? c.observacaoRep.slice(0, 80) + '…' : c.observacaoRep;
+        obsRepHTML = `<div class="obs-rep-chip" onclick="event.stopPropagation();verObsCompleta('${obsRepKey}','Anotação do Representante')" title="Clique para ver completo">
           <span class="obs-ico">📝</span>
-          <span class="obs-text"><strong>Rep:</strong> ${c.observacaoRep}</span>
+          <span class="obs-text"><strong>Rep:</strong> ${previewRep.replace(/</g,'&lt;')}</span>
         </div>`;
       }
       const RESULTADO_CFG = {
@@ -2564,11 +2616,13 @@ function renderBoard(docs) {
 // Render lista de representantes (para o modal)
 function renderRepsList() {
   const container = document.getElementById('rep-list-page');
-  if (container) {
-    const reps = window._reps || [];
-    if (reps.length === 0) {
-      container.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:20px">Nenhum representante cadastrado ainda.</div>`;
-    } else {
+  if (!container) return;
+  const reps = (window._reps || []).filter(r =>
+    !_repSearchQuery || r.nome.toLowerCase().includes(_repSearchQuery)
+  );
+  if (reps.length === 0) {
+    container.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:20px">Nenhum representante encontrado.</div>`;
+  } else {
       container.innerHTML = '';
       reps.forEach((r, idx) => {
         const rc = repColor(idx);
@@ -2590,22 +2644,32 @@ function renderRepsList() {
         `;
         container.appendChild(div);
       });
-    }
   }
 }
+
+window.filtrarReps = function(query) {
+  _repSearchQuery = (query || '').trim().toLowerCase();
+  renderRepsList();
+  renderRepsKanban();
+};
 
 // Render Kanban dos Representantes
 function renderRepsKanban() {
   const container = document.getElementById('reps-kanban-container');
   if (!container) return;
-  
-  const reps = window._reps || [];
+
+  const reps = (window._reps || []).filter(r =>
+    !_repSearchQuery || r.nome.toLowerCase().includes(_repSearchQuery)
+  );
   const clientes = window._demoAtivo ? _allDocs : (window._docsFirebase || []);
-  
+
+  if ((window._reps || []).length === 0) {
+    container.innerHTML = `<div class="rep-no-result">Nenhum representante cadastrado.<br>Cadastre um representante para ver os clientes atribuídos a ele.</div>`;
+    return;
+  }
+
   if (reps.length === 0) {
-    container.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:40px;background:var(--surface);border-radius:12px;border:1.5px dashed var(--border2)">
-      Nenhum representante cadastrado.<br>Cadastre um representante para ver os clientes atribuídos a ele.
-    </div>`;
+    container.innerHTML = `<div class="rep-no-result">🔍 Nenhum representante encontrado para "<strong>${_repSearchQuery}</strong>".</div>`;
     return;
   }
   
@@ -2773,6 +2837,10 @@ window.irParaReps = function() {
   document.getElementById('btn-reps').classList.add('active');
   document.getElementById('btn-fornecedores').classList.remove('active');
   document.getElementById('btn-voltar-painel').classList.add('visible');
+  // Limpa busca ao entrar na página
+  _repSearchQuery = '';
+  const si = document.getElementById('rep-search-input');
+  if (si) si.value = '';
   renderRepsList();
   renderRepsKanban();
 };
@@ -3043,8 +3111,11 @@ window.confirmarChamada = function(repTelefone, clienteNome, repNome) {
 };
 
 // ── Modal: ver observação completa ───────────────────────────
-window.verObsCompleta = function(texto, titulo) {
-  const txt = (texto || '').replace(/\\'/g, "'").replace(/&quot;/g, '"');
+window.verObsCompleta = function(keyOrText, titulo) {
+  // Busca do cache primeiro — garante que qualquer caractere especial seja exibido corretamente
+  const txt = (window._obsCache && window._obsCache[keyOrText] !== undefined)
+    ? window._obsCache[keyOrText]
+    : (keyOrText || '').replace(/\\'/g, "'").replace(/&quot;/g, '"');
   document.getElementById('modal-obs-titulo').textContent = titulo || 'Observação';
   document.getElementById('modal-obs-texto').textContent  = txt;
   document.getElementById('modal-obs-overlay').classList.add('open');
@@ -3060,7 +3131,7 @@ window.toggleStats = function() {
 };
 
 // ── Modal Novidades: controla badge-dot ───────────────────────
-const NOVIDADES_KEY = 'novidades_visto_v1.6';
+const NOVIDADES_KEY = 'novidades_visto_v1.7';
 window.abrirModal = function(id) {
   document.getElementById(id).classList.add('open');
   if (id === 'modal-novidades-overlay') {
