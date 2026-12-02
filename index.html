@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prospecções Versão 1.7</title>
+<title>Prospecções Versão 1.8</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -56,7 +56,7 @@
 
   /* ── Paleta da Marca ── */
   --marca-verde:   #94bc9c;
-  --marca-escuro:  #344c54;
+  --marca-escuro:  #69a2b4;
   --marca-dourado: #ecbc6c;
   --marca-coral:   #f45c54;
 }
@@ -1277,7 +1277,7 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
 <div class="topbar" id="main-topbar" style="display:none">
   <div class="brand">
     <div class="brand-name">Prospecções</div>
-    <div class="version-badge">Versão 1.7</div>
+    <div class="version-badge">Versão 1.8</div>
   </div>
 
   <button id="btn-voltar-painel" onclick="voltarKanban()">
@@ -1403,11 +1403,19 @@ html, body { height: 100%; background: var(--bg); color: var(--ink); font-family
     <button class="modal-close" onclick="fecharModal('modal-novidades-overlay')">✕</button>
     <div class="novidades-header">
       <div>
-        <div class="novidades-versao">🚀 Versão 1.7</div>
+        <div class="novidades-versao">🚀 Versão 1.8</div>
         <div class="novidades-titulo" style="margin-top:6px">O que há de novo</div>
       </div>
     </div>
     <div class="novidades-lista">
+      <!-- ── v1.8 ── -->
+      <div class="novidade-item" style="border-color:var(--marca-verde);background:rgba(148,188,156,0.07)">
+        <div class="novidade-ico">📥</div>
+        <div class="novidade-txt">
+          <strong>Preparado para o novo formulário (Casa Fortunato e Florio)</strong>
+          <span>Fornecedores agora chegam na aba Fornecedores. Cards mostram razão social, intenção (incl. Pessoa Física), CPF/CNPJ e endereço completo. Telefone e WhatsApp corrigidos.</span>
+        </div>
+      </div>
       <!-- ── v1.7 ── -->
       <div class="novidade-item" style="border-color:var(--marca-verde);background:rgba(148,188,156,0.07)">
         <div class="novidade-ico">🔧</div>
@@ -1899,8 +1907,11 @@ function rpRenderGrid() {
         </div>
         <div class="rp-card-info">
           <div class="rp-info-r"><span class="ic">📍</span><span>${c.cidade||'—'}${c.estado?', '+c.estado:''}</span></div>
-          <div class="rp-info-r"><span class="ic">📞</span><strong>${c.telefone ? c.telefone.replace(/\D/g,'').replace(/(\d{2})(\d{4,5})(\d{4})/, '($1) $2-$3') : '—'}</strong></div>
+          <div class="rp-info-r"><span class="ic">📞</span><strong>${c.telefone ? fmtFone(c.telefone) : '—'}</strong></div>
           ${c.mensagem ? `<div class="rp-info-r"><span class="ic">💬</span><span style="color:var(--muted);font-style:italic">"${c.mensagem}"</span></div>` : ''}
+          ${c.razaoSocial ? `<div class="rp-info-r"><span class="ic">🏢</span><span>${c.razaoSocial}</span></div>` : ''}
+          ${c.intencao ? `<div class="rp-info-r"><span class="ic">🎯</span><span>${c.intencao}</span></div>` : ''}
+          ${c.logradouro ? `<div class="rp-info-r"><span class="ic">🏠</span><span>${enderecoCompleto(c).replace(/\n/g,'<br>')}</span></div>` : ''}
           ${c.tipoDoc && c.documento ? `<div class="rp-info-r"><span class="ic">📄</span><span>${c.tipoDoc}: ${c.documento}</span></div>` : ''}
         </div>
         ${chips ? `<div class="rp-chips">${chips}</div>` : ''}
@@ -2017,7 +2028,7 @@ const firebaseConfig = {
 const COLECAO      = "clientes";
 const COLECAO_REPS = "representantes";
 const COLECAO_CLIENTES_REPS = "clientesRepresentantes";
-const COLECAO_FORNECEDORES  = "formulario_contatos";
+const COLECAO_FORNECEDORES  = "fornecedores";
 const COLECAO_SUGESTOES     = "sugestoes";
 
 // Estado: notificações e sugestões
@@ -2360,13 +2371,26 @@ function getSegmentoIcon(seg) { return SEGMENTO_ICON[seg] || "🏷️"; }
 function numWA(tel) {
   const n = (tel||'').replace(/\D/g,'');
   if (!n || n.length < 10) return null;
-  return n.startsWith('55') ? n : '55' + n;
+  // 10/11 dígitos = DDD + número (sem país). 12/13 começando com 55 = já tem país.
+  return (n.length >= 12 && n.startsWith('55')) ? n : '55' + n;
+}
+function fmtFone(tel) {
+  let n = (tel||'').replace(/\D/g,'');
+  if (n.length >= 12 && n.startsWith('55')) n = n.slice(2);
+  if (n.length === 11) return n.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  if (n.length === 10) return n.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+  return tel || '—';
+}
+function enderecoCompleto(c) {
+  const l1 = [c.logradouro, c.numero].filter(Boolean).join(', ');
+  const l2 = [c.bairro, [c.cidade, c.estado].filter(Boolean).join(' - ')].filter(Boolean).join(' · ');
+  return [l1, l2, c.cep ? 'CEP ' + c.cep : ''].filter(Boolean).join('\n');
 }
 
-function urlWhatsApp(telefone, nome) {
+function urlWhatsApp(telefone, nome, origem) {
   const n = numWA(telefone);
   if (!n) return null;
-  const texto = encodeURIComponent(`Olá ${nome ? nome.split(' ')[0] : ''}, tudo bem? Estou entrando em contato referente ao seu cadastro na Florio Alimentos.`);
+  const texto = encodeURIComponent(`Olá ${nome ? nome.split(' ')[0] : ''}, tudo bem? Estou entrando em contato referente ao seu cadastro na ${origem || "Florio Alimentos"}.`);
   return `https://wa.me/${n}?text=${texto}`;
 }
 
@@ -2377,11 +2401,13 @@ function msgRepresentante(rep, cliente) {
     `Olá ${rep.nome.split(' ')[0]}, segue o contato de um cliente para atendimento:`,
     ``,
     `Nome: ${cliente.nome || '—'}`,
-    `Cidade: ${cliente.cidade || '—'} / ${cliente.estado || '—'}`,
-    `Telefone: ${cliente.telefone || '—'}`,
+    ...(cliente.razaoSocial ? [`Razão social: ${cliente.razaoSocial}`] : []),
+    ...(cliente.intencao ? [`Interesse: ${cliente.intencao}`] : []),
+    `Telefone: ${fmtFone(cliente.telefone)}`,
     `Segmento: ${cliente.segmento || '—'}`,
-    `${tipoDocFormatado}: ${cliente.documento || '—'}`,
-    `Interesse em: ${cliente.origem || 'Florio Alimentos'}`,
+    ...(cliente.documento ? [`${tipoDocFormatado}: ${cliente.documento}`] : []),
+    `Endereço: ${enderecoCompleto(cliente).replace(/\n/g, ' — ') || ((cliente.cidade||'—') + ' / ' + (cliente.estado||'—'))}`,
+    `Origem: ${cliente.origem || 'Florio Alimentos'}`,
   ];
   if (cliente.mensagem) partes.push(`Observação: ${cliente.mensagem}`);
   partes.push(``, `Por favor, entre em contato com este cliente o quanto antes. Obrigado!`);
@@ -2489,16 +2515,15 @@ function renderBoard(docs) {
       const idx    = STATUS_IDS.indexOf(col.id);
       const prevSt = STATUS_IDS[idx - 1] || null;
       const nextSt = STATUS_IDS[idx + 1] || null;
-      const waUrl  = urlWhatsApp(c.telefone, c.nome);
+      const waUrl  = urlWhatsApp(c.telefone, c.nome, c.origem);
 
       const card = document.createElement('div');
       card.className = 'card';
       card.setAttribute('data-status', colKey);
       card.style.animationDelay = `${i * 0.05}s`;
 
-      const foneFormatado = c.telefone
-        ? c.telefone.replace(/\D/g,'').replace(/(\d{2})(\d{2})(\d{4,5})(\d{4})/, '+$1 ($2) $3-$4')
-        : '—';
+      const foneFormatado = c.telefone ? fmtFone(c.telefone) : '—';
+      card.setAttribute('data-id', c.id);
 
       const segLabel   = c.segmento || null;
       const origemLabel = c.origem || null;
@@ -2566,12 +2591,15 @@ function renderBoard(docs) {
         repWaitHTML = `<div class="rep-wait-badge" data-ts="${tsWait}">⏳ Rep. sem ação: ${tempoRelativo(c.encaminhadoEm || c.criadoEm)}</div>`;
       }
 
+      window._obsCache[`end_${c.id}`] = enderecoCompleto(c);
       card.innerHTML = `
         <div class="card-stripe"></div>
         <div class="card-inner" data-card-ts="${tsSeconds}">
           <div class="card-name" title="${c.nome||'—'}">${c.nome||'—'}</div>
           ${isFlorio   ? `<div class="origem-chip" title="Origem: ${origemLabel}"><span class="origem-icon">🌾</span>${origemLabel}</div>` : ''}
           ${isFortunat ? `<div class="origem-chip fortunato" title="Origem: ${origemLabel}"><span class="origem-icon">🏡</span>${origemLabel}</div>` : ''}
+          ${c.razaoSocial ? `<div class="field-row" style="margin:-4px 0 6px;font-weight:600;color:var(--ink2)" title="Razão social"><span class="ico">🏢</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${String(c.razaoSocial).replace(/</g,'&lt;')}</span></div>` : ''}
+          ${c.intencao ? `<div class="segmento-chip" title="Intenção" style="background:#fff7ed;color:#9a3412;border:1.5px solid #fed7aa"><span class="seg-icon">🎯</span>${String(c.intencao).replace(/</g,'&lt;')}</div>` : ''}
           ${segLabel ? `<div class="segmento-chip" title="${segLabel}"><span class="seg-icon">${getSegmentoIcon(segLabel)}</span>${segLabel}</div>` : ''}
           ${repChipHTML}
           ${obsHTML}
@@ -2579,14 +2607,15 @@ function renderBoard(docs) {
           ${obsRepHTML}
           ${repWaitHTML}
           <div class="card-fields">
-            <div class="field-row"><span class="ico">📍</span><span>${c.cidade||'—'}, ${c.estado||'—'}</span></div>
+            ${c.logradouro ? `<div class="field-row" style="align-items:flex-start"><span class="ico">🏠</span><span>${[c.logradouro,c.numero].filter(Boolean).join(', ').replace(/</g,'&lt;')}${c.bairro?'<br><span style="color:var(--muted)">'+String(c.bairro).replace(/</g,'&lt;')+'</span>':''}</span></div>` : ''}
+            <div class="field-row"><span class="ico">📍</span><span>${c.cidade||'—'}, ${c.estado||'—'}${c.cep?' · CEP '+c.cep:''}</span></div>
             <div class="field-row"><span class="ico">📞</span><span>${foneFormatado}</span></div>
             <div class="field-row"><span class="ico">📅</span><span>${formatarDataBR(c.criadoEm)}</span></div>
           </div>
-          <div class="doc-chip">
+          ${c.documento ? `<div class="doc-chip">
             <span class="doc-type">${c.tipoDoc||'?'}</span>
-            ${c.documento||'—'}
-          </div>
+            ${c.documento}
+          </div>` : ''}
         </div>
         <div class="card-footer">
           <span class="card-time" data-ts="${tsSeconds}">${tempoRelativo(c.criadoEm)}</span>
@@ -3131,7 +3160,7 @@ window.toggleStats = function() {
 };
 
 // ── Modal Novidades: controla badge-dot ───────────────────────
-const NOVIDADES_KEY = 'novidades_visto_v1.7';
+const NOVIDADES_KEY = 'novidades_visto_v1.8';
 window.abrirModal = function(id) {
   document.getElementById(id).classList.add('open');
   if (id === 'modal-novidades-overlay') {
@@ -3313,18 +3342,13 @@ function renderFornecedores() {
   if (!root) return;
   const lista = window._fornecedoresLeads || [];
 
-  const segCfg = {
-    'Fornecedor'           : { cls:'fornecedor',        ico:'🏭', cor:'#059669', bg:'#ecfdf5', brd:'#a7f3d0' },
-    'Representante'        : { cls:'representante-ext', ico:'🤝', cor:'#7c3aed', bg:'#f5f3ff', brd:'#ddd6fe' },
-    'Criador de conteúdo'  : { cls:'criador',           ico:'🎬', cor:'#db2777', bg:'#fdf2f8', brd:'#fbcfe8' },
-    'Criador de Conteúdo'  : { cls:'criador',           ico:'🎬', cor:'#db2777', bg:'#fdf2f8', brd:'#fbcfe8' },
-  };
+  const cfg = { cls:'fornecedor', ico:'🏭', cor:'#059669', bg:'#ecfdf5', brd:'#a7f3d0' };
 
   root.innerHTML = `
     <div class="forn-page-header">
       <div>
         <div class="forn-page-title">📋 Fornecedores & Parceiros</div>
-        <div class="forn-sub">Contatos recebidos pelo formulário do site</div>
+        <div class="forn-sub">Fornecedores recebidos pelo formulário do site</div>
       </div>
       <button onclick="voltarKanban()" style="margin-left:auto;display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface);color:var(--ink2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">
         ← Voltar ao Painel
@@ -3348,7 +3372,7 @@ function renderFornecedores() {
 
   lista.forEach((item, i) => {
     const seg = item.segmento || item.tipo || 'Fornecedor';
-    const cfg = segCfg[seg] || segCfg['Fornecedor'];
+    window._obsCache = window._obsCache || {}; window._obsCache['fend_'+item.id] = enderecoCompleto(item);
     const ts  = getTsSeconds(item.criadoEm);
     const isNovo = (Date.now()/1000 - ts) < 86400; // menos de 24h = novo
 
@@ -3360,13 +3384,16 @@ function renderFornecedores() {
       <div class="forn-card-body">
         <div class="forn-card-nome">${item.nome || '—'}</div>
         <span class="forn-card-seg" style="background:${cfg.bg};color:${cfg.cor};border:1.5px solid ${cfg.brd}">
-          ${cfg.ico} ${seg}
+          ${cfg.ico} ${String(seg).replace(/</g,'&lt;')}
         </span>
         <div class="forn-card-info">
           ${item.email    ? `<div class="forn-card-info-row">📧 <span>${item.email}</span></div>` : ''}
-          ${item.telefone ? `<div class="forn-card-info-row">📞 <span><strong>${item.telefone}</strong></span></div>` : ''}
-          ${item.empresa  ? `<div class="forn-card-info-row">🏢 <span>${item.empresa}</span></div>` : ''}
-          ${item.cidade   ? `<div class="forn-card-info-row">📍 <span>${item.cidade}${item.estado?', '+item.estado:''}</span></div>` : ''}
+          ${item.telefone ? `<div class="forn-card-info-row">📞 <span><strong>${fmtFone(item.telefone)}</strong></span></div>` : ''}
+          ${(item.razaoSocial||item.empresa) ? `<div class="forn-card-info-row">🏢 <span>${item.razaoSocial||item.empresa}</span></div>` : ''}
+          ${item.documento ? `<div class="forn-card-info-row">📄 <span>${item.tipoDoc||''} ${item.documento}</span></div>` : ''}
+          ${item.logradouro ? `<div class="forn-card-info-row">🏠 <span>${[item.logradouro,item.numero].filter(Boolean).join(', ')}${item.bairro?' · '+item.bairro:''}</span></div>` : ''}
+          ${item.cidade   ? `<div class="forn-card-info-row">📍 <span>${item.cidade}${item.estado?', '+item.estado:''}${item.cep?' · CEP '+item.cep:''}</span></div>` : ''}
+          ${item.origem ? `<div class="forn-card-info-row">🏷️ <span>${item.origem}</span></div>` : ''}
         </div>
         ${item.mensagem ? `<div class="forn-card-msg" style="cursor:pointer" onclick="verObsCompleta('${(item.mensagem||'').replace(/'/g,"\\'").replace(/"/g,'&quot;')}','Mensagem de ${item.nome||'contato'}')" title="Clique para ver completa">
           💬 ${item.mensagem.length > 100 ? item.mensagem.slice(0,100)+'…' : item.mensagem}
@@ -3375,7 +3402,7 @@ function renderFornecedores() {
       <div class="forn-card-footer">
         <span class="forn-time" data-ts="${ts}">${tempoRelativo(item.criadoEm)}</span>
         ${isNovo ? `<span class="forn-novo-badge">🆕 Novo</span>` : ''}
-        ${item.telefone ? `<a href="https://wa.me/55${item.telefone.replace(/\D/g,'')}" target="_blank" rel="noopener"
+        ${item.telefone ? `<a href="https://wa.me/${numWA(item.telefone)||''}" target="_blank" rel="noopener"
           style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;background:#dcfce7;color:#15803d;border:1.5px solid #86efac;font-size:10px;font-weight:700;text-decoration:none">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           WhatsApp
